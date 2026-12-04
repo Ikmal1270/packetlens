@@ -8,6 +8,26 @@ import pcapgen
 from packetlens import analyze
 
 
+@pytest.fixture(autouse=True, scope="session")
+def no_network_lookups():
+    """Fail if scapy tries to look up a MAC or route: tests must not depend on the machine's network.
+
+    CI runners on macOS and Windows refuse those lookups, so a packet missing an explicit
+    address would pass on Linux and fail there.
+    """
+    from scapy.config import conf
+
+    def refuse(*args, **kwargs):
+        raise AssertionError("a test packet is missing an explicit MAC address")
+
+    resolvers = conf.neighbor.resolvers
+    saved = dict(resolvers)
+    for key in resolvers:
+        resolvers[key] = refuse
+    yield
+    resolvers.update(saved)
+
+
 @pytest.fixture(scope="session")
 def build(tmp_path_factory):
     """Return a function that writes a scenario to a pcap and returns its path."""

@@ -20,8 +20,12 @@ def write(path, packets, fmt="pcap"):
 
 
 SAMPLE = [
-    Ether() / IP(src="10.0.0.1", dst="10.0.0.2") / TCP(sport=1234, dport=80, flags="S"),
-    Ether() / IP(src="10.0.0.2", dst="10.0.0.1") / UDP(sport=53, dport=5353),
+    Ether(src="00:00:00:00:00:01", dst="00:00:00:00:00:02")
+    / IP(src="10.0.0.1", dst="10.0.0.2")
+    / TCP(sport=1234, dport=80, flags="S"),
+    Ether(src="00:00:00:00:00:02", dst="00:00:00:00:00:01")
+    / IP(src="10.0.0.2", dst="10.0.0.1")
+    / UDP(sport=53, dport=5353),
 ]
 
 
