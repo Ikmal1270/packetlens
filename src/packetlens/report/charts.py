@@ -63,7 +63,7 @@ def timeline(tl: dict, alerts: list[Alert], start_ts: float | None) -> str:
     out = [
         f'<svg viewBox="0 0 {W} {H}" class="chart" role="img" aria-label="Packets over time with alerts">',
         '<defs><linearGradient id="area" x1="0" y1="0" x2="0" y2="1">'
-        '<stop offset="0" stop-color="var(--accent)" stop-opacity=".45"/>'
+        '<stop offset="0" stop-color="var(--accent)" stop-opacity=".55"/>'
         '<stop offset="1" stop-color="var(--accent)" stop-opacity="0"/></linearGradient></defs>',
     ]
     for k in range(5):
@@ -75,7 +75,7 @@ def timeline(tl: dict, alerts: list[Alert], start_ts: float | None) -> str:
     pts = " ".join(f"{mid(i):.1f},{y(v):.1f}" for i, v in enumerate(packets))
     out.append(f'<polygon points="{mid(0):.1f},{y(0):.1f} {pts} {mid(n - 1):.1f},{y(0):.1f}" fill="url(#area)"/>')
     out.append(
-        f'<polyline points="{pts}" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round"/>'
+        f'<polyline points="{pts}" fill="none" stroke="var(--accent-2)" stroke-width="2" stroke-linejoin="round"/>'
     )
     col = (W - L - R) / n
     for i, v in enumerate(packets):

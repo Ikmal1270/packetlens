@@ -15,12 +15,12 @@ from ..models import Severity
 from .format import human_bytes, human_duration, label, offset, timestamp
 
 COLORS = {
-    Severity.CRITICAL: "bold white on #be123c",
-    Severity.HIGH: "bold #fb923c",
-    Severity.MEDIUM: "bold #facc15",
-    Severity.LOW: "bold #38bdf8",
+    Severity.CRITICAL: "bold #5c1326 on #f5a3b5",
+    Severity.HIGH: "bold #fbc59a",
+    Severity.MEDIUM: "bold #f6dc86",
+    Severity.LOW: "bold #a6d6ef",
 }
-ACCENT = "#a78bfa"
+ACCENT = "#c9bcf8"
 
 
 def badge(severity: Severity) -> Text:

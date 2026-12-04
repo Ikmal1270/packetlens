@@ -7,11 +7,11 @@
     "file": "demo.pcap",
     "size_bytes": 1808890,
     "sha256": "607952f878936f8df0ba4e48843e622ba6149292168178a9def58a5654d730a1",
-    "analyzed_at": "2026-12-04T01:44:36+00:00"
+    "analyzed_at": "2026-12-04T02:41:18+00:00"
   },
   "analysis": {
-    "elapsed_seconds": 0.332,
-    "packets_per_second": 50128,
+    "elapsed_seconds": 0.4,
+    "packets_per_second": 41593,
     "rules": [
       "PL-SCAN-PORT",
       "PL-SCAN-SWEEP",
