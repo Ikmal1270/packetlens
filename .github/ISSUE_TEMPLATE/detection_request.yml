@@ -1,0 +1,21 @@
+name: Detection idea
+description: Suggest an attack PacketLens should detect
+labels: [detection]
+body:
+  - type: textarea
+    id: attack
+    attributes:
+      label: The attack
+      description: What it is, which tool produces it, and how it looks on the wire.
+    validations:
+      required: true
+  - type: input
+    id: attack-id
+    attributes:
+      label: MITRE ATT&CK technique
+      placeholder: e.g. T1071.001
+  - type: textarea
+    id: false-positives
+    attributes:
+      label: Likely false positives
+      description: Legitimate traffic that could look similar.

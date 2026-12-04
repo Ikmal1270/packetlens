@@ -1,0 +1,30 @@
+name: Bug report
+description: Something did not work as expected
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you ran, what you expected, and what you got instead.
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: Command and output
+      render: shell
+  - type: input
+    id: version
+    attributes:
+      label: PacketLens version
+      placeholder: packetlens --version
+    validations:
+      required: true
+  - type: input
+    id: env
+    attributes:
+      label: Python version and operating system
+  - type: markdown
+    attributes:
+      value: Please do not attach real captures. They can contain passwords and personal data.
