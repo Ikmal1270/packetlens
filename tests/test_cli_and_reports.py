@@ -141,3 +141,34 @@ def test_report_for_clean_capture(tmp_path):
     pcapgen.baseline(cap, 0, 60)
     page = html.render(analyze(cap.write(tmp_path / "clean.pcap")))
     assert "No threats found" in page
+
+
+# --------------------------------------------------------------------------- point-and-click mode
+def test_dropping_a_capture_writes_and_opens_the_report(demo, tmp_path, monkeypatch):
+    import shutil
+
+    from packetlens import app
+
+    capture = tmp_path / "office.pcap"
+    shutil.copy(demo, capture)
+    opened = []
+    monkeypatch.setattr(app.webbrowser, "open", opened.append)
+    assert main([str(capture)]) == 0
+    report = tmp_path / "office-packetlens-report.html"
+    assert report.is_file()
+    assert opened == [report.resolve().as_uri()]
+
+
+def test_double_clicked_exe_asks_for_a_file(monkeypatch):
+    from packetlens import app
+
+    monkeypatch.setattr(app, "is_frozen", lambda: True)
+    monkeypatch.setattr(app, "choose_capture", lambda: None)
+    assert main([]) == 2  # the dialog was cancelled
+
+
+def test_bad_dropped_file_reports_an_error(tmp_path, capsys):
+    bad = tmp_path / "notes.pcap"
+    bad.write_text("not a capture")
+    assert main([str(bad)]) == 2
+    assert "not a pcap" in capsys.readouterr().out

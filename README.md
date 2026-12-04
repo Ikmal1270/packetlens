@@ -1,30 +1,25 @@
 <div align="center">
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/banner-dark.svg">
-  <img src="docs/assets/banner-light.svg" width="100%" alt="PacketLens: find attacks in packet captures and see them on one page">
-</picture>
+<img src="docs/assets/banner.svg" width="100%" alt="PacketLens: find attacks in packet captures and see them on one page">
 
 <br><br>
 
 [![CI](https://github.com/Ikmal1270/packetlens/actions/workflows/ci.yml/badge.svg)](https://github.com/Ikmal1270/packetlens/actions/workflows/ci.yml)
-![Python](https://img.shields.io/badge/python-3.10%20%7C%203.11%20%7C%203.12%20%7C%203.13-7c3aed)
-![Coverage](https://img.shields.io/badge/coverage-92%25-7c3aed)
-![MITRE ATT&CK](https://img.shields.io/badge/MITRE%20ATT%26CK-8%20techniques-7c3aed)
-[![License: MIT](https://img.shields.io/badge/license-MIT-7c3aed)](LICENSE)
+[![Download](https://img.shields.io/badge/download-PacketLens.exe-b9a7f5?logo=windows&logoColor=3f2f8f&labelColor=e4dcfb)](https://github.com/Ikmal1270/packetlens/releases/latest)
+![Python](https://img.shields.io/badge/python-3.10%20%7C%203.11%20%7C%203.12%20%7C%203.13-a6d6ef?labelColor=e8eaee)
+![Coverage](https://img.shields.io/badge/coverage-92%25-a8e2c6?labelColor=e8eaee)
+![MITRE ATT&CK](https://img.shields.io/badge/MITRE%20ATT%26CK-8%20techniques-f5b8d3?labelColor=e8eaee)
+[![License: MIT](https://img.shields.io/badge/license-MIT-f6dc86?labelColor=e8eaee)](LICENSE)
 
 **PacketLens reads a pcap or pcapng file, finds the attacks in it, maps each one to MITRE ATT&CK,<br>and writes an interactive HTML report you can open offline or hand to someone else.**
 
-[Quick start](#quick-start) · [What it detects](#what-it-detects) · [Report](#the-report) · [Usage](#usage) · [How it works](#how-it-works) · [Detection docs](docs/detections.md)
+[Download](#download) · [Quick start](#quick-start) · [What it detects](#what-it-detects) · [Report](#the-report) · [Usage](#usage) · [How it works](#how-it-works) · [Detection docs](docs/detections.md)
 
 </div>
 
 <br>
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/report-dark.png">
-  <img src="docs/assets/report-light.png" alt="PacketLens HTML report: risk verdict, traffic stats, and a timeline of traffic with alert markers">
-</picture>
+<img src="docs/assets/report.png" alt="PacketLens HTML report: risk verdict, traffic stats, and a timeline of traffic with alert markers">
 
 ## Why
 
@@ -33,12 +28,26 @@ Wireshark shows you every packet. When something has gone wrong, you first need 
 - **11 detection rules** for reconnaissance, denial of service, credential attacks, man-in-the-middle, DNS tunneling and cleartext credentials
 - **MITRE ATT&CK mapping** for every finding, laid out as an attack chain in kill-chain order
 - **Evidence, not just labels**: open ports a scan found, peak packet rates, usernames tried, the spoofing MAC, the tunnel domain
-- **Self-contained HTML report** with a timeline, filters and search, dark and light themes, and JSON export; no internet needed to open it
+- **Portable Windows app**: one `PacketLens.exe`, no installer and no Python. Double-click it or drop a capture onto it
+- **Self-contained HTML report** with a timeline, filters and search, light and dark themes, and JSON export; no internet needed to open it
 - **Fast and small**: streams the capture in constant memory, about 47,000 packets per second on one core
 - **CI-friendly**: JSON output and `--fail-on` exit codes for automated pipelines
 - **Safe by default**: captured passwords are masked everywhere and never written to a report
 
+## Download
+
+**Windows:** get **[PacketLens.exe](https://github.com/Ikmal1270/packetlens/releases/latest)** from the latest release. It is portable: no installer and no Python, so it also runs from a USB stick.
+
+1. Double-click `PacketLens.exe` and choose a `.pcap` or `.pcapng` file, **or** drag a capture onto `PacketLens.exe`.
+2. PacketLens prints a summary, saves `<capture>-packetlens-report.html` next to the capture, and opens it in your browser.
+
+It is a full command-line tool too: `PacketLens.exe analyze capture.pcap --html report.html`. Every option under [Usage](#usage) works the same way.
+
+> Windows SmartScreen may warn about a new, unsigned program. Choose **More info → Run anyway**, or first compare the file with `PacketLens.exe.sha256` from the release.
+
 ## Quick start
+
+From source, on any operating system with Python 3.10 or newer:
 
 ```bash
 git clone https://github.com/Ikmal1270/packetlens.git
@@ -197,10 +206,15 @@ Measured on one CPU core of a cloud VM with Python 3.13:
 
 ```bash
 pip install -e ".[dev]"
-pytest                       # 57 tests, 92% coverage
+pytest                       # 60 tests, 92% coverage
 ruff check . && ruff format --check .
 python scripts/generate_samples.py   # rebuild samples/ and the demo report
+
+pip install -e ".[exe]"
+python scripts/build_exe.py          # build the portable dist/PacketLens.exe (run on Windows)
 ```
+
+Every push builds and smoke-tests `PacketLens.exe` on Windows in CI. Pushing a tag such as `v1.0.0` publishes a GitHub release with the exe, its SHA-256 checksum and the Python wheel.
 
 The tests build every attack with scapy, from deterministic seeds, and check both sides: each detector catches its attack with the right evidence, and fifteen minutes of ordinary office traffic raises nothing. They also check that captured passwords never reach a report and that hostile content in a capture cannot inject HTML.
 
@@ -213,9 +227,11 @@ src/packetlens/
 ├── mitre.py           ATT&CK techniques
 ├── detectors/         portscan, flood, bruteforce, arp, dns, cleartext
 ├── report/            terminal (Rich), JSON, HTML and SVG charts
+├── app.py             double-click and drag-and-drop mode for the exe
 └── cli.py
 tests/                 pytest suite and the capture generator (pcapgen.py)
 samples/               demo and single-attack captures, demo report
+scripts/               sample generator, exe build, icon
 ```
 
 ## Limitations

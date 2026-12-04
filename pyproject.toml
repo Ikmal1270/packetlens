@@ -33,6 +33,7 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = ["pytest>=8", "pytest-cov>=5", "ruff>=0.6", "scapy>=2.5"]
+exe = ["pyinstaller>=6.10"]
 
 [project.scripts]
 packetlens = "packetlens.cli:main"

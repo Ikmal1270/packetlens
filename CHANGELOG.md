@@ -14,4 +14,6 @@ All notable changes to PacketLens are recorded here. The format follows [Keep a 
 - Configurable thresholds from a TOML file, with validation.
 - Reports: Rich terminal output, JSON, and a self-contained interactive HTML report with a timeline, attack chain, findings with evidence, and traffic statistics.
 - `--fail-on` and `--min-severity` for pipelines; `packetlens rules` and `packetlens config` commands.
-- Synthetic capture generator, sample captures, 57 tests, CI on Linux, Windows and macOS, and a Dockerfile.
+- Portable Windows app, `PacketLens.exe`: double-click to choose a capture or drag one onto it, and the report opens in the browser. Built and smoke-tested in CI and published with each release.
+- Light grey interface with pastel colours, plus a dark theme.
+- Synthetic capture generator, sample captures, 60 tests, CI on Linux, Windows and macOS, and a Dockerfile.

@@ -9,7 +9,7 @@ from pathlib import Path
 from rich.console import Console
 from rich.table import Table
 
-from . import __version__
+from . import __version__, app
 from .config import DEFAULTS, load_config
 from .detectors import RULES
 from .engine import analyze
@@ -20,6 +20,7 @@ from .report import terminal, to_json, write_html, write_json
 EXIT_OK, EXIT_FINDINGS, EXIT_ERROR = 0, 1, 2
 
 EXAMPLES = """examples:
+  packetlens capture.pcap                     analyse and open the HTML report
   packetlens analyze capture.pcap
   packetlens analyze capture.pcapng --html report.html --json report.json
   packetlens analyze capture.pcap --min-severity high --fail-on critical
@@ -119,8 +120,19 @@ def _safe_streams() -> None:
             stream.reconfigure(errors="replace")
 
 
+COMMANDS = {"analyze", "rules", "config"}
+
+
 def main(argv: list[str] | None = None) -> int:
     _safe_streams()
+    argv = sys.argv[1:] if argv is None else argv
+
+    # PacketLens.exe double-clicked, or a capture dropped onto it: point-and-click mode.
+    if not argv and app.is_frozen():
+        return app.run()
+    if len(argv) == 1 and argv[0] not in COMMANDS and not argv[0].startswith("-") and Path(argv[0]).is_file():
+        return app.run(Path(argv[0]))
+
     parser = build_parser()
     args = parser.parse_args(argv)
     if args.command is None:

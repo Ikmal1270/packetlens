@@ -1,0 +1,71 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  exe:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install -e ".[exe]"
+      - run: python scripts/build_exe.py
+      - name: Smoke-test and checksum
+        shell: bash
+        run: |
+          ./dist/PacketLens.exe analyze samples/demo.pcap -q --fail-on critical && exit 1 || test $? -eq 1
+          cd dist && sha256sum PacketLens.exe > PacketLens.exe.sha256
+      - uses: actions/upload-artifact@v4
+        with:
+          name: exe
+          path: dist/PacketLens.exe*
+
+  wheel:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install build && python -m build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: python
+          path: dist/*
+
+  publish:
+    needs: [exe, wheel]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: release
+          merge-multiple: true
+      - name: Create the GitHub release
+        uses: softprops/action-gh-release@v2
+        with:
+          name: PacketLens ${{ github.ref_name }}
+          files: release/*
+          body: |
+            ## Download
+
+            **Windows:** download `PacketLens.exe`. It is portable: no installer and no Python needed.
+            Double-click it and choose a capture, or drag a `.pcap` / `.pcapng` file onto it.
+            The HTML report is saved next to the capture and opens in your browser.
+
+            From a terminal: `PacketLens.exe analyze capture.pcap --html report.html`
+
+            **Any OS with Python 3.10+:** `pip install packetlens-*.whl`
+
+            Windows SmartScreen may warn about a new, unsigned program. Choose **More info → Run anyway**,
+            or check the file against `PacketLens.exe.sha256` first.
+
+            See [CHANGELOG.md](https://github.com/${{ github.repository }}/blob/main/CHANGELOG.md) for what's new.
