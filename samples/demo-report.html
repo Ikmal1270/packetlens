@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="generator" content="PacketLens 1.0.0">
+<title>demo.pcap · PacketLens threat report</title>
+<style>
+:root{--bg:#0c0b10;--bg2:#121118;--card:#16151d;--card2:#1c1a25;--line:#272434;--line2:#353144;--ink:#f1f0f6;--soft:#c9c6d6;
+--muted:#8f8ba0;--muted-2:#4b475a;--accent:#8b5cf6;--accent-2:#a78bfa;--critical:#f43f5e;--high:#fb923c;--medium:#facc15;--low:#38bdf8;
+--ok:#34d399;--c1:#8b5cf6;--c2:#38bdf8;--c3:#34d399;--c4:#f472b6;--c5:#fbbf24;--c6:#fb923c;color-scheme:dark}
+:root[data-theme=light]{--bg:#f7f6fb;--bg2:#efedf6;--card:#fff;--card2:#f6f4fb;--line:#e6e3ef;--line2:#d7d2e5;--ink:#16141d;--soft:#3d3a4a;
+--muted:#6c6880;--muted-2:#c9c4d8;--accent:#6d28d9;--accent-2:#6d28d9;--critical:#e11d48;--high:#ea580c;--medium:#ca8a04;--low:#0284c7;--ok:#059669;
+--c1:#7c3aed;--c2:#0284c7;--c3:#059669;--c4:#db2777;--c5:#d97706;--c6:#ea580c;color-scheme:light}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 ui-sans-serif,"Segoe UI",Inter,system-ui,-apple-system,Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+code,.mono{font-family:ui-monospace,"Cascadia Code","SF Mono",Consolas,Menlo,monospace;font-size:.92em}
+a{color:var(--accent-2)}.wrap{max-width:1180px;margin:0 auto;padding:0 24px}.muted{color:var(--muted);font-size:13px}
+.top{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 85%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.top-in{display:flex;align-items:center;justify-content:space-between;height:60px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:-.01em}.brand em{font-style:normal;font-weight:500;color:var(--muted);border-left:1px solid var(--line2);padding-left:10px}
+.logo{width:26px;height:26px;color:var(--ink)}.actions{display:flex;gap:8px}
+.btn{font:inherit;font-size:13px;font-weight:600;color:var(--ink);background:var(--card);border:1px solid var(--line2);border-radius:9px;padding:7px 13px;cursor:pointer}
+.btn:hover{border-color:var(--accent)}.btn.icon{width:36px;padding:0;display:grid;place-items:center}.btn.small{padding:5px 10px}
+.hero{display:grid;grid-template-columns:1.3fr 1fr;gap:24px;align-items:end;padding:38px 0 26px}
+.eyebrow{margin:0;color:var(--accent-2);font:600 12px/1 ui-monospace,Consolas,monospace;letter-spacing:.14em;text-transform:uppercase}
+h1{margin:8px 0 10px;font-size:34px;line-height:1.15;letter-spacing:-.02em;word-break:break-all}
+.meta{display:flex;flex-wrap:wrap;gap:6px 18px;margin:0;color:var(--muted);font-size:13px}
+.verdict{border-radius:16px;padding:18px 20px;border:1px solid var(--line2);background:var(--card);position:relative;overflow:hidden}
+.verdict:before{content:"";position:absolute;inset:0 auto 0 0;width:5px;background:var(--vc)}
+.verdict p{margin:6px 0 0;color:var(--soft);font-size:14px}
+.v-label{font-weight:800;font-size:20px;color:var(--vc);letter-spacing:-.01em}
+.v-critical{--vc:var(--critical);background:color-mix(in srgb,var(--critical) 9%,var(--card))}.v-high{--vc:var(--high)}.v-medium{--vc:var(--medium)}.v-low{--vc:var(--low)}.v-clear{--vc:var(--ok)}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:18px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;display:flex;flex-direction:column;gap:2px}
+.kpi span{color:var(--muted);font-size:13px}.kpi b{font-size:26px;letter-spacing:-.02em}.kpi em{font-style:normal;color:var(--muted);font-size:12.5px}
+.minibar{display:flex;gap:3px;height:8px;margin-top:8px;border-radius:4px;overflow:hidden;background:var(--line)}.mini{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px 22px;margin-bottom:18px;min-width:0}
+.card-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+h2{margin:0;font-size:17px;letter-spacing:-.01em}h4{margin:0 0 8px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.chart{width:100%;height:auto;display:block}.grid{stroke:var(--line);stroke-width:1}.lane{stroke:var(--line2);stroke-dasharray:3 4}
+.axis{fill:var(--muted);font:11.5px ui-monospace,Consolas,monospace}.hover{fill:transparent}.hover:hover{fill:color-mix(in srgb,var(--accent) 10%,transparent)}
+.marker .drop{stroke-width:1.2;stroke-dasharray:2 3;opacity:.55}.marker:hover rect{stroke:var(--ink);stroke-width:1.5}
+.sev-legend{display:flex;gap:16px;margin-top:8px;color:var(--muted);font-size:12.5px}.sev-legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.s-critical{background:var(--critical);--sc:var(--critical)}.s-high{background:var(--high);--sc:var(--high)}.s-medium{background:var(--medium);--sc:var(--medium)}.s-low{background:var(--low);--sc:var(--low)}
+.matrix{display:flex;align-items:stretch;gap:10px;overflow-x:auto;padding-bottom:4px}.flow{align-self:center;color:var(--muted-2);font-size:20px}
+.tactic{min-width:190px;flex:1;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:12px}
+.tech{display:flex;flex-direction:column;gap:2px;text-decoration:none;color:var(--ink);background:var(--card);border:1px solid var(--line2);border-left:4px solid var(--sc);border-radius:9px;padding:9px 11px;margin-top:8px}
+.tech:hover{border-color:var(--sc)}.tech{background:var(--card)}.tech b{font:700 12.5px ui-monospace,Consolas,monospace;color:var(--accent-2)}.tech span{font-size:13px;line-height:1.35}.tech em{font-style:normal;font-size:12px;color:var(--muted)}
+.tools{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.chip{font:inherit;font-size:12.5px;color:var(--soft);background:transparent;border:1px solid var(--line2);border-radius:999px;padding:4px 11px;cursor:pointer;text-transform:capitalize}
+.chip b{color:var(--ink);margin-right:2px}.chip.active{background:var(--accent);border-color:var(--accent);color:#fff}.chip.active b{color:#fff}
+#q{font:inherit;font-size:13px;color:var(--ink);background:var(--bg2);border:1px solid var(--line2);border-radius:9px;padding:6px 11px;min-width:230px}
+#q:focus{outline:2px solid var(--accent);outline-offset:1px}
+.findings{display:flex;flex-direction:column;gap:8px}
+.finding{border:1px solid var(--line);border-radius:12px;background:var(--card2);overflow:hidden}.finding[open]{border-color:var(--line2)}
+.finding:target{box-shadow:0 0 0 2px var(--accent)}
+summary{list-style:none;display:grid;grid-template-columns:4px 84px 1fr 170px 120px 18px;align-items:center;gap:14px;padding:12px 16px 12px 0;cursor:pointer}
+summary::-webkit-details-marker{display:none}.stripe{align-self:stretch;margin:-12px 0}
+.sev{display:inline-block;text-align:center;font:700 11px/1 ui-monospace,Consolas,monospace;letter-spacing:.06em;text-transform:uppercase;padding:6px 0;border-radius:6px;width:84px}
+.sev-critical{background:var(--critical);color:#fff}.sev-high{background:color-mix(in srgb,var(--high) 18%,transparent);color:var(--high)}
+.sev-medium{background:color-mix(in srgb,var(--medium) 16%,transparent);color:var(--medium)}.sev-low{background:color-mix(in srgb,var(--low) 16%,transparent);color:var(--low)}
+.f-main{display:flex;flex-direction:column;min-width:0}.f-title{font-weight:650}.f-meta{display:flex;gap:12px;flex-wrap:wrap;color:var(--muted);font-size:13px}.f-meta i{font-style:normal;color:var(--muted-2)}
+.f-tech{display:flex;flex-direction:column;font-size:12.5px;color:var(--muted)}.f-tech b{font:700 12.5px ui-monospace,Consolas,monospace;color:var(--accent-2)}
+.f-when{font:12.5px ui-monospace,Consolas,monospace;color:var(--muted);text-align:right}
+.chev{width:9px;height:9px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);transition:transform .15s}
+.finding[open] .chev{transform:rotate(-135deg)}
+.f-body{padding:4px 22px 20px 22px;border-top:1px solid var(--line)}.f-desc{color:var(--soft);margin:14px 0 16px}
+.f-grid{display:grid;grid-template-columns:1.3fr 1fr;gap:24px}.f-grid p{margin:0 0 16px;color:var(--soft);font-size:14px}
+.kv{border-collapse:collapse;width:100%;font-size:13.5px}.kv th{text-align:left;font-weight:500;color:var(--muted);padding:5px 14px 5px 0;white-space:nowrap;vertical-align:top;width:1%}
+.kv td{padding:5px 0;word-break:break-word;font-family:ui-monospace,Consolas,monospace;font-size:12.5px}.kv tr+tr{border-top:1px dashed var(--line)}
+.mitre{display:block;text-decoration:none;color:var(--ink);border:1px solid var(--line2);border-radius:10px;padding:10px 12px;font-size:13.5px}
+.mitre:hover{border-color:var(--accent)}.mitre b{font-family:ui-monospace,Consolas,monospace;color:var(--accent-2)}.mitre span{display:block;color:var(--muted);font-size:12.5px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}.grid2 .card{margin-bottom:0}.grid2{margin-bottom:18px}
+.bars{display:flex;flex-direction:column;gap:9px}.bar-row{display:grid;grid-template-columns:150px 1fr 80px;gap:12px;align-items:center;font-size:13px}
+.bar-label{font-family:ui-monospace,Consolas,monospace;font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar-track{height:10px;background:var(--bg2);border-radius:5px;overflow:hidden}.bar-fill{display:block;height:100%;border-radius:5px}
+.bar-value{text-align:right;color:var(--muted);font-variant-numeric:tabular-nums}
+.donut{display:flex;align-items:center;gap:22px}.donut svg{width:170px;flex:none}.slice:hover{opacity:.85}
+.donut-n{fill:var(--ink);font:800 22px ui-sans-serif,"Segoe UI",sans-serif}
+.legend{list-style:none;margin:0;padding:0;flex:1;display:flex;flex-direction:column;gap:7px;font-size:13.5px}
+.legend li{display:grid;grid-template-columns:12px 1fr auto;gap:10px;align-items:center}.legend i{width:12px;height:12px;border-radius:3px}.legend b{font-variant-numeric:tabular-nums;color:var(--soft)}
+.offenders{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px}.offenders li{display:grid;grid-template-columns:10px auto 1fr;gap:10px;align-items:center}
+.dot{width:10px;height:10px;border-radius:50%}.offenders .muted{text-align:right}
+.table-wrap{overflow-x:auto}.data{border-collapse:collapse;width:100%;font-size:13.5px}
+.data th{text-align:left;color:var(--muted);font-weight:500;font-size:12.5px;padding:8px 12px;border-bottom:1px solid var(--line2)}
+.data td{padding:8px 12px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}.data tr:hover td{background:var(--card2)}
+.empty{color:var(--muted);margin:6px 0}.clear-box{padding:22px;border:1px dashed var(--ok);border-radius:12px;color:var(--ok);text-align:center}
+.foot{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;color:var(--muted);font-size:12.5px;padding-top:6px;padding-bottom:40px}
+@media (max-width:900px){.hero,.grid2,.f-grid{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,1fr)}
+summary{grid-template-columns:4px 84px 1fr 18px}.f-tech,.f-when{display:none}}
+@media print{.top,.tools,#expand{display:none}.finding{break-inside:avoid}details>.f-body{display:block}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap top-in">
+    <div class="brand"><svg viewBox="0 0 32 32" class="logo" aria-hidden="true"><circle cx="13.5" cy="13.5" r="9.5" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="M20.6 20.6 28 28" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/><path d="M7.5 14.5h2.6l1.6-4 2.6 8 1.7-4h2.5" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>PacketLens</span><em>Threat report</em></div>
+    <div class="actions">
+      <button id="export" class="btn" title="Download the full report as JSON">Export JSON</button>
+      <button id="theme" class="btn icon" title="Switch light and dark" aria-label="Switch light and dark"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/></svg></button>
+    </div>
+  </div>
+</header>
+<main class="wrap">
+  <section class="hero">
+    <div>
+      <p class="eyebrow">Capture</p>
+      <h1>demo.pcap</h1>
+      <p class="meta"><span>2025-12-04 00:00:00 UTC → 00:04:59 UTC</span><span>SHA-256 <code title="607952f878936f8df0ba4e48843e622ba6149292168178a9def58a5654d730a1">607952f878936f8d…</code></span>
+        <span>1.7 MB on disk</span><span>Analysed 2026-12-04 01:44:36 UTC</span></p>
+    </div>
+    <div class="verdict v-critical">
+      <span class="v-label">Critical risk</span>
+      <p>12 findings across 4 ATT&CK tactics. Start with: <b>ARP spoofing of 192.168.10.1 (man-in-the-middle)</b>.</p>
+    </div>
+  </section>
+
+  <section class="kpis">
+    <div class="kpi"><span>Packets</span><b>16,626</b><em>56 per second</em></div>
+    <div class="kpi"><span>Data</span><b>1.5 MB</b><em>93 B average packet</em></div>
+    <div class="kpi"><span>Duration</span><b>4m 59s</b><em>6,661 hosts seen</em></div>
+    <div class="kpi"><span>Findings</span><b>12</b><div class="minibar"><span class="mini s-critical" style="flex:2" title="2 critical"></span><span class="mini s-high" style="flex:5" title="5 high"></span><span class="mini s-medium" style="flex:5" title="5 medium"></span></div></div>
+  </section>
+
+  <section class="card">
+    <div class="card-head"><h2>Traffic and attacks over time</h2><span class="muted">Hover for detail · click a marker to open its finding</span></div>
+    <svg viewBox="0 0 1100 342" class="chart" role="img" aria-label="Packets over time with alerts"><defs><linearGradient id="area" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--accent)" stop-opacity=".45"/><stop offset="1" stop-color="var(--accent)" stop-opacity="0"/></linearGradient></defs><line x1="56" x2="1084" y1="184.0" y2="184.0" class="grid"/><text x="46" y="188.0" class="axis" text-anchor="end">0</text><line x1="56" x2="1084" y1="141.5" y2="141.5" class="grid"/><text x="46" y="145.5" class="axis" text-anchor="end">1k</text><line x1="56" x2="1084" y1="99.0" y2="99.0" class="grid"/><text x="46" y="103.0" class="axis" text-anchor="end">2k</text><line x1="56" x2="1084" y1="56.5" y2="56.5" class="grid"/><text x="46" y="60.5" class="axis" text-anchor="end">3k</text><line x1="56" x2="1084" y1="14.0" y2="14.0" class="grid"/><text x="46" y="18.0" class="axis" text-anchor="end">4k</text><polygon points="61.1,184.0 61.1,182.8 71.4,183.2 81.7,182.1 92.0,182.6 102.3,182.9 112.5,182.2 122.8,182.6 133.1,182.2 143.4,181.6 153.7,182.9 163.9,182.6 174.2,182.4 184.5,182.0 194.8,173.5 205.1,180.6 215.3,182.9 225.6,183.2 235.9,183.2 246.2,182.2 256.5,183.2 266.7,149.8 277.0,151.0 287.3,159.6 297.6,182.9 307.9,182.2 318.1,182.9 328.4,182.6 338.7,183.2 349.0,181.9 359.3,182.9 369.5,182.6 379.8,182.0 390.1,182.7 400.4,182.8 410.7,182.0 420.9,183.1 431.2,180.6 441.5,180.4 451.8,179.7 462.1,180.5 472.3,179.9 482.6,179.5 492.9,179.0 503.2,179.5 513.5,179.4 523.7,179.8 534.0,179.3 544.3,179.5 554.6,179.7 564.9,180.2 575.1,173.3 585.4,173.8 595.7,173.6 606.0,180.2 616.3,180.4 626.5,180.2 636.8,181.2 647.1,182.1 657.4,182.8 667.7,181.8 677.9,182.6 688.2,182.0 698.5,181.4 708.8,182.1 719.1,181.0 729.3,181.7 739.6,181.4 749.9,181.9 760.2,181.8 770.5,180.8 780.7,182.1 791.0,181.2 801.3,181.8 811.6,181.9 821.9,182.3 832.1,182.5 842.4,182.9 852.7,183.2 863.0,182.6 873.3,182.9 883.5,80.1 893.8,80.5 904.1,114.2 914.4,182.6 924.7,182.2 934.9,183.2 945.2,182.9 955.5,140.4 965.8,118.8 976.1,182.9 986.3,182.5 996.6,183.2 1006.9,182.0 1017.2,181.2 1027.5,182.6 1037.7,181.9 1048.0,183.2 1058.3,183.2 1068.6,182.6 1078.9,181.9 1078.9,184.0" fill="url(#area)"/><polyline points="61.1,182.8 71.4,183.2 81.7,182.1 92.0,182.6 102.3,182.9 112.5,182.2 122.8,182.6 133.1,182.2 143.4,181.6 153.7,182.9 163.9,182.6 174.2,182.4 184.5,182.0 194.8,173.5 205.1,180.6 215.3,182.9 225.6,183.2 235.9,183.2 246.2,182.2 256.5,183.2 266.7,149.8 277.0,151.0 287.3,159.6 297.6,182.9 307.9,182.2 318.1,182.9 328.4,182.6 338.7,183.2 349.0,181.9 359.3,182.9 369.5,182.6 379.8,182.0 390.1,182.7 400.4,182.8 410.7,182.0 420.9,183.1 431.2,180.6 441.5,180.4 451.8,179.7 462.1,180.5 472.3,179.9 482.6,179.5 492.9,179.0 503.2,179.5 513.5,179.4 523.7,179.8 534.0,179.3 544.3,179.5 554.6,179.7 564.9,180.2 575.1,173.3 585.4,173.8 595.7,173.6 606.0,180.2 616.3,180.4 626.5,180.2 636.8,181.2 647.1,182.1 657.4,182.8 667.7,181.8 677.9,182.6 688.2,182.0 698.5,181.4 708.8,182.1 719.1,181.0 729.3,181.7 739.6,181.4 749.9,181.9 760.2,181.8 770.5,180.8 780.7,182.1 791.0,181.2 801.3,181.8 811.6,181.9 821.9,182.3 832.1,182.5 842.4,182.9 852.7,183.2 863.0,182.6 873.3,182.9 883.5,80.1 893.8,80.5 904.1,114.2 914.4,182.6 924.7,182.2 934.9,183.2 945.2,182.9 955.5,140.4 965.8,118.8 976.1,182.9 986.3,182.5 996.6,183.2 1006.9,182.0 1017.2,181.2 1027.5,182.6 1037.7,181.9 1048.0,183.2 1058.3,183.2 1068.6,182.6 1078.9,181.9" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round"/><rect x="56.0" y="14" width="10.3" height="170" class="hover"><title>00:00:00 UTC (+00:00): 29 packets, 6.2 KB</title></rect><rect x="66.3" y="14" width="10.3" height="170" class="hover"><title>00:00:03 UTC (+00:03): 19 packets, 3.6 KB</title></rect><rect x="76.6" y="14" width="10.3" height="170" class="hover"><title>00:00:06 UTC (+00:06): 45 packets, 9.2 KB</title></rect><rect x="86.8" y="14" width="10.3" height="170" class="hover"><title>00:00:09 UTC (+00:09): 34 packets, 5.9 KB</title></rect><rect x="97.1" y="14" width="10.3" height="170" class="hover"><title>00:00:12 UTC (+00:12): 27 packets, 5.7 KB</title></rect><rect x="107.4" y="14" width="10.3" height="170" class="hover"><title>00:00:15 UTC (+00:15): 43 packets, 8.4 KB</title></rect><rect x="117.7" y="14" width="10.3" height="170" class="hover"><title>00:00:18 UTC (+00:18): 33 packets, 6.5 KB</title></rect><rect x="128.0" y="14" width="10.3" height="170" class="hover"><title>00:00:21 UTC (+00:21): 43 packets, 7.3 KB</title></rect><rect x="138.2" y="14" width="10.3" height="170" class="hover"><title>00:00:24 UTC (+00:24): 57 packets, 9.5 KB</title></rect><rect x="148.5" y="14" width="10.3" height="170" class="hover"><title>00:00:27 UTC (+00:27): 25 packets, 4.5 KB</title></rect><rect x="158.8" y="14" width="10.3" height="170" class="hover"><title>00:00:30 UTC (+00:30): 34 packets, 5.1 KB</title></rect><rect x="169.1" y="14" width="10.3" height="170" class="hover"><title>00:00:33 UTC (+00:33): 37 packets, 8.4 KB</title></rect><rect x="179.4" y="14" width="10.3" height="170" class="hover"><title>00:00:36 UTC (+00:36): 48 packets, 7.5 KB</title></rect><rect x="189.6" y="14" width="10.3" height="170" class="hover"><title>00:00:39 UTC (+00:39): 246 packets, 16.9 KB</title></rect><rect x="199.9" y="14" width="10.3" height="170" class="hover"><title>00:00:42 UTC (+00:42): 80 packets, 7.3 KB</title></rect><rect x="210.2" y="14" width="10.3" height="170" class="hover"><title>00:00:45 UTC (+00:45): 27 packets, 6.2 KB</title></rect><rect x="220.5" y="14" width="10.3" height="170" class="hover"><title>00:00:48 UTC (+00:48): 18 packets, 3.7 KB</title></rect><rect x="230.8" y="14" width="10.3" height="170" class="hover"><title>00:00:51 UTC (+00:51): 18 packets, 4.0 KB</title></rect><rect x="241.0" y="14" width="10.3" height="170" class="hover"><title>00:00:54 UTC (+00:54): 43 packets, 8.0 KB</title></rect><rect x="251.3" y="14" width="10.3" height="170" class="hover"><title>00:00:57 UTC (+00:57): 20 packets, 4.3 KB</title></rect><rect x="261.6" y="14" width="10.3" height="170" class="hover"><title>00:01:00 UTC (+01:00): 804 packets, 50.4 KB</title></rect><rect x="271.9" y="14" width="10.3" height="170" class="hover"><title>00:01:03 UTC (+01:03): 776 packets, 44.1 KB</title></rect><rect x="282.2" y="14" width="10.3" height="170" class="hover"><title>00:01:06 UTC (+01:06): 575 packets, 35.3 KB</title></rect><rect x="292.4" y="14" width="10.3" height="170" class="hover"><title>00:01:09 UTC (+01:09): 25 packets, 4.8 KB</title></rect><rect x="302.7" y="14" width="10.3" height="170" class="hover"><title>00:01:12 UTC (+01:12): 43 packets, 8.6 KB</title></rect><rect x="313.0" y="14" width="10.3" height="170" class="hover"><title>00:01:15 UTC (+01:15): 27 packets, 6.1 KB</title></rect><rect x="323.3" y="14" width="10.3" height="170" class="hover"><title>00:01:18 UTC (+01:18): 34 packets, 6.7 KB</title></rect><rect x="333.6" y="14" width="10.3" height="170" class="hover"><title>00:01:21 UTC (+01:21): 18 packets, 3.7 KB</title></rect><rect x="343.8" y="14" width="10.3" height="170" class="hover"><title>00:01:24 UTC (+01:24): 50 packets, 9.1 KB</title></rect><rect x="354.1" y="14" width="10.3" height="170" class="hover"><title>00:01:27 UTC (+01:27): 25 packets, 4.7 KB</title></rect><rect x="364.4" y="14" width="10.3" height="170" class="hover"><title>00:01:30 UTC (+01:30): 33 packets, 6.2 KB</title></rect><rect x="374.7" y="14" width="10.3" height="170" class="hover"><title>00:01:33 UTC (+01:33): 46 packets, 9.1 KB</title></rect><rect x="385.0" y="14" width="10.3" height="170" class="hover"><title>00:01:36 UTC (+01:36): 31 packets, 6.0 KB</title></rect><rect x="395.2" y="14" width="10.3" height="170" class="hover"><title>00:01:39 UTC (+01:39): 29 packets, 6.0 KB</title></rect><rect x="405.5" y="14" width="10.3" height="170" class="hover"><title>00:01:42 UTC (+01:42): 47 packets, 9.2 KB</title></rect><rect x="415.8" y="14" width="10.3" height="170" class="hover"><title>00:01:45 UTC (+01:45): 22 packets, 4.0 KB</title></rect><rect x="426.1" y="14" width="10.3" height="170" class="hover"><title>00:01:48 UTC (+01:48): 81 packets, 10.0 KB</title></rect><rect x="436.4" y="14" width="10.3" height="170" class="hover"><title>00:01:51 UTC (+01:51): 84 packets, 8.3 KB</title></rect><rect x="446.6" y="14" width="10.3" height="170" class="hover"><title>00:01:54 UTC (+01:54): 101 packets, 9.7 KB</title></rect><rect x="456.9" y="14" width="10.3" height="170" class="hover"><title>00:01:57 UTC (+01:57): 83 packets, 7.2 KB</title></rect><rect x="467.2" y="14" width="10.3" height="170" class="hover"><title>00:02:00 UTC (+02:00): 96 packets, 9.8 KB</title></rect><rect x="477.5" y="14" width="10.3" height="170" class="hover"><title>00:02:03 UTC (+02:03): 107 packets, 10.6 KB</title></rect><rect x="487.8" y="14" width="10.3" height="170" class="hover"><title>00:02:06 UTC (+02:06): 117 packets, 13.2 KB</title></rect><rect x="498.0" y="14" width="10.3" height="170" class="hover"><title>00:02:09 UTC (+02:09): 106 packets, 10.3 KB</title></rect><rect x="508.3" y="14" width="10.3" height="170" class="hover"><title>00:02:12 UTC (+02:12): 108 packets, 10.6 KB</title></rect><rect x="518.6" y="14" width="10.3" height="170" class="hover"><title>00:02:15 UTC (+02:15): 99 packets, 10.5 KB</title></rect><rect x="528.9" y="14" width="10.3" height="170" class="hover"><title>00:02:18 UTC (+02:18): 110 packets, 12.3 KB</title></rect><rect x="539.2" y="14" width="10.3" height="170" class="hover"><title>00:02:21 UTC (+02:21): 105 packets, 10.9 KB</title></rect><rect x="549.4" y="14" width="10.3" height="170" class="hover"><title>00:02:24 UTC (+02:24): 102 packets, 10.2 KB</title></rect><rect x="559.7" y="14" width="10.3" height="170" class="hover"><title>00:02:27 UTC (+02:27): 90 packets, 8.6 KB</title></rect><rect x="570.0" y="14" width="10.3" height="170" class="hover"><title>00:02:30 UTC (+02:30): 252 packets, 25.0 KB</title></rect><rect x="580.3" y="14" width="10.3" height="170" class="hover"><title>00:02:33 UTC (+02:33): 240 packets, 22.7 KB</title></rect><rect x="590.6" y="14" width="10.3" height="170" class="hover"><title>00:02:36 UTC (+02:36): 245 packets, 24.4 KB</title></rect><rect x="600.8" y="14" width="10.3" height="170" class="hover"><title>00:02:39 UTC (+02:39): 90 packets, 8.1 KB</title></rect><rect x="611.1" y="14" width="10.3" height="170" class="hover"><title>00:02:42 UTC (+02:42): 85 packets, 7.9 KB</title></rect><rect x="621.4" y="14" width="10.3" height="170" class="hover"><title>00:02:45 UTC (+02:45): 90 packets, 8.4 KB</title></rect><rect x="631.7" y="14" width="10.3" height="170" class="hover"><title>00:02:48 UTC (+02:48): 66 packets, 8.3 KB</title></rect><rect x="642.0" y="14" width="10.3" height="170" class="hover"><title>00:02:51 UTC (+02:51): 45 packets, 8.4 KB</title></rect><rect x="652.2" y="14" width="10.3" height="170" class="hover"><title>00:02:54 UTC (+02:54): 29 packets, 4.5 KB</title></rect><rect x="662.5" y="14" width="10.3" height="170" class="hover"><title>00:02:57 UTC (+02:57): 52 packets, 9.3 KB</title></rect><rect x="672.8" y="14" width="10.3" height="170" class="hover"><title>00:03:00 UTC (+03:00): 33 packets, 6.3 KB</title></rect><rect x="683.1" y="14" width="10.3" height="170" class="hover"><title>00:03:03 UTC (+03:03): 47 packets, 9.8 KB</title></rect><rect x="693.4" y="14" width="10.3" height="170" class="hover"><title>00:03:06 UTC (+03:06): 60 packets, 9.2 KB</title></rect><rect x="703.6" y="14" width="10.3" height="170" class="hover"><title>00:03:09 UTC (+03:09): 44 packets, 8.5 KB</title></rect><rect x="713.9" y="14" width="10.3" height="170" class="hover"><title>00:03:12 UTC (+03:12): 71 packets, 13.3 KB</title></rect><rect x="724.2" y="14" width="10.3" height="170" class="hover"><title>00:03:15 UTC (+03:15): 53 packets, 10.5 KB</title></rect><rect x="734.5" y="14" width="10.3" height="170" class="hover"><title>00:03:18 UTC (+03:18): 60 packets, 11.1 KB</title></rect><rect x="744.8" y="14" width="10.3" height="170" class="hover"><title>00:03:21 UTC (+03:21): 49 packets, 8.5 KB</title></rect><rect x="755.0" y="14" width="10.3" height="170" class="hover"><title>00:03:24 UTC (+03:24): 51 packets, 10.6 KB</title></rect><rect x="765.3" y="14" width="10.3" height="170" class="hover"><title>00:03:27 UTC (+03:27): 76 packets, 13.4 KB</title></rect><rect x="775.6" y="14" width="10.3" height="170" class="hover"><title>00:03:30 UTC (+03:30): 44 packets, 7.9 KB</title></rect><rect x="785.9" y="14" width="10.3" height="170" class="hover"><title>00:03:33 UTC (+03:33): 66 packets, 11.3 KB</title></rect><rect x="796.2" y="14" width="10.3" height="170" class="hover"><title>00:03:36 UTC (+03:36): 51 packets, 10.0 KB</title></rect><rect x="806.4" y="14" width="10.3" height="170" class="hover"><title>00:03:39 UTC (+03:39): 49 packets, 8.9 KB</title></rect><rect x="816.7" y="14" width="10.3" height="170" class="hover"><title>00:03:42 UTC (+03:42): 40 packets, 9.1 KB</title></rect><rect x="827.0" y="14" width="10.3" height="170" class="hover"><title>00:03:45 UTC (+03:45): 36 packets, 7.6 KB</title></rect><rect x="837.3" y="14" width="10.3" height="170" class="hover"><title>00:03:48 UTC (+03:48): 27 packets, 6.3 KB</title></rect><rect x="847.6" y="14" width="10.3" height="170" class="hover"><title>00:03:51 UTC (+03:51): 18 packets, 3.7 KB</title></rect><rect x="857.8" y="14" width="10.3" height="170" class="hover"><title>00:03:54 UTC (+03:54): 34 packets, 6.9 KB</title></rect><rect x="868.1" y="14" width="10.3" height="170" class="hover"><title>00:03:57 UTC (+03:57): 25 packets, 4.8 KB</title></rect><rect x="878.4" y="14" width="10.3" height="170" class="hover"><title>00:04:00 UTC (+04:00): 2,445 packets, 135.0 KB</title></rect><rect x="888.7" y="14" width="10.3" height="170" class="hover"><title>00:04:03 UTC (+04:03): 2,435 packets, 132.9 KB</title></rect><rect x="899.0" y="14" width="10.3" height="170" class="hover"><title>00:04:06 UTC (+04:06): 1,643 packets, 93.6 KB</title></rect><rect x="909.2" y="14" width="10.3" height="170" class="hover"><title>00:04:09 UTC (+04:09): 32 packets, 5.3 KB</title></rect><rect x="919.5" y="14" width="10.3" height="170" class="hover"><title>00:04:12 UTC (+04:12): 43 packets, 8.7 KB</title></rect><rect x="929.8" y="14" width="10.3" height="170" class="hover"><title>00:04:15 UTC (+04:15): 18 packets, 4.0 KB</title></rect><rect x="940.1" y="14" width="10.3" height="170" class="hover"><title>00:04:18 UTC (+04:18): 25 packets, 4.2 KB</title></rect><rect x="950.4" y="14" width="10.3" height="170" class="hover"><title>00:04:21 UTC (+04:21): 1,027 packets, 101.5 KB</title></rect><rect x="960.6" y="14" width="10.3" height="170" class="hover"><title>00:04:24 UTC (+04:24): 1,534 packets, 149.6 KB</title></rect><rect x="970.9" y="14" width="10.3" height="170" class="hover"><title>00:04:27 UTC (+04:27): 25 packets, 4.9 KB</title></rect><rect x="981.2" y="14" width="10.3" height="170" class="hover"><title>00:04:30 UTC (+04:30): 36 packets, 6.3 KB</title></rect><rect x="991.5" y="14" width="10.3" height="170" class="hover"><title>00:04:33 UTC (+04:33): 19 packets, 3.5 KB</title></rect><rect x="1001.8" y="14" width="10.3" height="170" class="hover"><title>00:04:36 UTC (+04:36): 48 packets, 7.1 KB</title></rect><rect x="1012.0" y="14" width="10.3" height="170" class="hover"><title>00:04:39 UTC (+04:39): 66 packets, 11.5 KB</title></rect><rect x="1022.3" y="14" width="10.3" height="170" class="hover"><title>00:04:42 UTC (+04:42): 32 packets, 5.3 KB</title></rect><rect x="1032.6" y="14" width="10.3" height="170" class="hover"><title>00:04:45 UTC (+04:45): 50 packets, 9.4 KB</title></rect><rect x="1042.9" y="14" width="10.3" height="170" class="hover"><title>00:04:48 UTC (+04:48): 18 packets, 3.9 KB</title></rect><rect x="1053.2" y="14" width="10.3" height="170" class="hover"><title>00:04:51 UTC (+04:51): 18 packets, 4.0 KB</title></rect><rect x="1063.4" y="14" width="10.3" height="170" class="hover"><title>00:04:54 UTC (+04:54): 34 packets, 6.7 KB</title></rect><rect x="1073.7" y="14" width="10.3" height="170" class="hover"><title>00:04:57 UTC (+04:57): 50 packets, 10.1 KB</title></rect><line x1="56.0" x2="56.0" y1="184" y2="189" class="grid"/><text x="56.0" y="204" class="axis" text-anchor="start">+00:00</text><line x1="261.6" x2="261.6" y1="184" y2="189" class="grid"/><text x="261.6" y="204" class="axis" text-anchor="middle">+01:00</text><line x1="467.2" x2="467.2" y1="184" y2="189" class="grid"/><text x="467.2" y="204" class="axis" text-anchor="middle">+02:00</text><line x1="672.8" x2="672.8" y1="184" y2="189" class="grid"/><text x="672.8" y="204" class="axis" text-anchor="middle">+03:00</text><line x1="878.4" x2="878.4" y1="184" y2="189" class="grid"/><text x="878.4" y="204" class="axis" text-anchor="middle">+04:00</text><line x1="1084.0" x2="1084.0" y1="184" y2="189" class="grid"/><text x="1084.0" y="204" class="axis" text-anchor="end">+05:00</text><text x="46" y="232" class="axis" text-anchor="end">Alerts</text><line x1="56" x2="1084" y1="228" y2="228" class="lane"/><line x1="56" x2="1084" y1="246" y2="246" class="lane"/><line x1="56" x2="1084" y1="264" y2="264" class="lane"/><line x1="56" x2="1084" y1="282" y2="282" class="lane"/><line x1="56" x2="1084" y1="300" y2="300" class="lane"/><line x1="56" x2="1084" y1="318" y2="318" class="lane"/><a href="#f-pl-scan-ping-1764806440010"><g class="marker"><line x1="193.1" x2="193.1" y1="14" y2="228" stroke="var(--medium)" class="drop"/><rect x="189.1" y="222" width="16.7" height="12" rx="6" fill="var(--medium)"/><title>Ping sweep across 254 hosts (medium), +00:40 to +00:42</title></g></a><a href="#f-pl-brute-http-1764806550003"><g class="marker"><line x1="570.0" x2="570.0" y1="14" y2="300" stroke="var(--medium)" class="drop"/><rect x="566.0" y="294" width="38.3" height="12" rx="6" fill="var(--medium)"/><title>Web login brute force on /wp-login.php: 60 attempts (medium), +02:30 to +02:38</title></g></a><a href="#f-pl-cred-clear-1764806550003"><g class="marker"><line x1="570.0" x2="570.0" y1="14" y2="318" stroke="var(--medium)" class="drop"/><rect x="566.0" y="312" width="38.3" height="12" rx="6" fill="var(--medium)"/><title>Cleartext HTTP form credentials for 1 account (medium), +02:30 to +02:38</title></g></a><a href="#f-pl-cred-clear-1764806565003"><g class="marker"><line x1="621.4" x2="621.4" y1="14" y2="300" stroke="var(--medium)" class="drop"/><rect x="617.4" y="294" width="8.0" height="12" rx="6" fill="var(--medium)"/><title>Cleartext HTTP Basic auth credentials for 1 account (medium), +02:45 to +02:45</title></g></a><a href="#f-pl-dos-icmp-1764806662000"><g class="marker"><line x1="953.8" x2="953.8" y1="14" y2="228" stroke="var(--medium)" class="drop"/><rect x="949.8" y="222" width="25.1" height="12" rx="6" fill="var(--medium)"/><title>ICMP flood against 192.168.10.10, peak 500 packets/s (medium), +04:22 to +04:27</title></g></a><a href="#f-pl-cred-clear-1764806421200"><g class="marker"><line x1="128.6" x2="128.6" y1="14" y2="228" stroke="var(--high)" class="drop"/><rect x="124.6" y="222" width="8.0" height="12" rx="6" fill="var(--high)"/><title>Cleartext FTP credentials for 1 account (high), +00:21 to +00:21</title></g></a><a href="#f-pl-scan-port-1764806460000"><g class="marker"><line x1="261.6" x2="261.6" y1="14" y2="228" stroke="var(--high)" class="drop"/><rect x="257.6" y="222" width="381.7" height="12" rx="6" fill="var(--high)"/><title>TCP SYN (half-open) scan of 1,024 ports (high), +01:00 to +02:49</title></g></a><a href="#f-pl-brute-svc-1764806466952"><g class="marker"><line x1="285.4" x2="285.4" y1="14" y2="246" stroke="var(--high)" class="drop"/><rect x="281.4" y="240" width="357.9" height="12" rx="6" fill="var(--high)"/><title>SSH brute force: 181 login attempts (high), +01:06 to +02:49</title></g></a><a href="#f-pl-dns-tunnel-1764806585000"><g class="marker"><line x1="689.9" x2="689.9" y1="14" y2="228" stroke="var(--high)" class="drop"/><rect x="685.9" y="222" width="135.6" height="12" rx="6" fill="var(--high)"/><title>DNS tunneling to sync-cdn-telemetry.com (high), +03:05 to +03:42</title></g></a><a href="#f-pl-dos-syn-1764806640000"><g class="marker"><line x1="878.4" x2="878.4" y1="14" y2="228" stroke="var(--high)" class="drop"/><rect x="874.4" y="222" width="35.4" height="12" rx="6" fill="var(--high)"/><title>SYN flood against 192.168.10.10, peak 801 packets/s (high), +04:00 to +04:08</title></g></a><a href="#f-pl-arp-spoof-1764806490000"><g class="marker"><line x1="364.4" x2="364.4" y1="14" y2="264" stroke="var(--critical)" class="drop"/><rect x="360.4" y="258" width="378.1" height="12" rx="6" fill="var(--critical)"/><title>ARP spoofing of 192.168.10.1 (man-in-the-middle) (critical), +01:30 to +03:18</title></g></a><a href="#f-pl-arp-spoof-1764806490001"><g class="marker"><line x1="364.4" x2="364.4" y1="14" y2="282" stroke="var(--critical)" class="drop"/><rect x="360.4" y="276" width="378.1" height="12" rx="6" fill="var(--critical)"/><title>ARP spoofing of 192.168.10.23 (man-in-the-middle) (critical), +01:30 to +03:18</title></g></a></svg>
+    <div class="sev-legend"><span><i class="s-critical"></i>Critical</span><span><i class="s-high"></i>High</span><span><i class="s-medium"></i>Medium</span><span><i class="s-low"></i>Low</span></div>
+  </section>
+
+  <section class="card">
+    <div class="card-head"><h2>Attack chain</h2><span class="muted">Findings mapped to MITRE ATT&amp;CK, in kill-chain order</span></div>
+    <div class="matrix"><div class="tactic"><h4>Credential Access</h4><a class="tech s-high" href="https://attack.mitre.org/techniques/T1040/" target="_blank" rel="noopener"><b>T1040</b><span>Network Sniffing</span><em>3 findings</em></a><a class="tech s-high" href="https://attack.mitre.org/techniques/T1110/001/" target="_blank" rel="noopener"><b>T1110.001</b><span>Brute Force: Password Guessing</span><em>2 findings</em></a><a class="tech s-critical" href="https://attack.mitre.org/techniques/T1557/002/" target="_blank" rel="noopener"><b>T1557.002</b><span>Adversary-in-the-Middle: ARP Cache Poisoning</span><em>2 findings</em></a></div><span class="flow">→</span><div class="tactic"><h4>Discovery</h4><a class="tech s-medium" href="https://attack.mitre.org/techniques/T1018/" target="_blank" rel="noopener"><b>T1018</b><span>Remote System Discovery</span><em>1 finding</em></a><a class="tech s-high" href="https://attack.mitre.org/techniques/T1046/" target="_blank" rel="noopener"><b>T1046</b><span>Network Service Discovery</span><em>1 finding</em></a></div><span class="flow">→</span><div class="tactic"><h4>Command and Control</h4><a class="tech s-high" href="https://attack.mitre.org/techniques/T1071/004/" target="_blank" rel="noopener"><b>T1071.004</b><span>Application Layer Protocol: DNS</span><em>1 finding</em></a></div><span class="flow">→</span><div class="tactic"><h4>Impact</h4><a class="tech s-medium" href="https://attack.mitre.org/techniques/T1498/001/" target="_blank" rel="noopener"><b>T1498.001</b><span>Network Denial of Service: Direct Network Flood</span><em>1 finding</em></a><a class="tech s-high" href="https://attack.mitre.org/techniques/T1499/001/" target="_blank" rel="noopener"><b>T1499.001</b><span>Endpoint Denial of Service: OS Exhaustion Flood</span><em>1 finding</em></a></div></div>
+  </section>
+
+  <section class="card" id="findings">
+    <div class="card-head"><h2>Findings</h2>
+      <div class="tools"><button class="chip c-all active" data-filter="all"><b>12</b> all</button><button class="chip c-critical" data-filter="critical"><b>2</b> critical</button><button class="chip c-high" data-filter="high"><b>5</b> high</button><button class="chip c-medium" data-filter="medium"><b>5</b> medium</button><button class="chip c-low" data-filter="low"><b>0</b> low</button>
+        <input id="q" type="search" placeholder="Search host, rule, technique" aria-label="Search findings">
+        <button id="expand" class="btn small">Expand all</button></div></div>
+    <div class="findings">
+<details class="finding" id="f-pl-arp-spoof-1764806490000" data-sev="critical" data-search="arp spoofing of 192.168.10.1 (man-in-the-middle) pl-arp-spoof de:ad:be:ef:00:66 192.168.10.1 t1557.002 adversary-in-the-middle: arp cache poisoning credential access">
+  <summary>
+    <span class="stripe s-critical"></span>
+    <span class="sev sev-critical">critical</span>
+    <span class="f-main"><span class="f-title">ARP spoofing of 192.168.10.1 (man-in-the-middle)</span>
+      <span class="f-meta"><code>PL-ARP-SPOOF</code><span>de:ad:be:ef:00:66 <i>→</i> 192.168.10.1</span></span></span>
+    <span class="f-tech"><b>T1557.002</b><span>Credential Access</span></span>
+    <span class="f-when">+01:30 → +03:18</span>
+    <span class="chev" aria-hidden="true"></span>
+  </summary>
+  <div class="f-body">
+    <p class="f-desc">192.168.10.1 belonged to 00:1a:2b:3c:4d:01, then de:ad:be:ef:00:66 started answering for it with 98 unsolicited ARP replies. Hosts that accept the reply send their traffic for this address to the attacker. The same MAC also claims 192.168.10.23, so it sits between those hosts: a classic man-in-the-middle, as done by arpspoof, Ettercap or Bettercap.</p>
+    <div class="f-grid">
+      <div><h4>Evidence</h4><table class="kv"><tr><th>IP address</th><td>192.168.10.1</td></tr><tr><th>Original MAC</th><td>00:1a:2b:3c:4d:01</td></tr><tr><th>Spoofing MAC</th><td>de:ad:be:ef:00:66</td></tr><tr><th>Spoofed ARP packets</th><td>55</td></tr><tr><th>Unsolicited replies from MAC</th><td>98</td></tr><tr><th>Other IPs claimed by MAC</th><td>192.168.10.23</td></tr><tr><th>Reply flood</th><td>yes</td></tr>
+        <tr><th>First seen</th><td>2025-12-04 00:01:30 UTC</td></tr>
+        <tr><th>Last seen</th><td>2025-12-04 00:03:18 UTC (1m 48s)</td></tr>
+        <tr><th>Events</th><td>55</td></tr></table></div>
+      <div><h4>What to do</h4><p>Find the switch port that de:ad:be:ef:00:66 is on and isolate it. Enable Dynamic ARP Inspection and DHCP snooping on the switches, and treat traffic during this window as exposed.</p>
+        <h4>MITRE ATT&amp;CK</h4>
+        <a class="mitre" href="https://attack.mitre.org/techniques/T1557/002/" target="_blank" rel="noopener">
+          <b>T1557.002</b> Adversary-in-the-Middle: ARP Cache Poisoning<span>Credential Access ↗</span></a></div>
+    </div>
+  </div>
+</details>
+<details class="finding" id="f-pl-arp-spoof-1764806490001" data-sev="critical" data-search="arp spoofing of 192.168.10.23 (man-in-the-middle) pl-arp-spoof de:ad:be:ef:00:66 192.168.10.23 t1557.002 adversary-in-the-middle: arp cache poisoning credential access">
+  <summary>
+    <span class="stripe s-critical"></span>
+    <span class="sev sev-critical">critical</span>
+    <span class="f-main"><span class="f-title">ARP spoofing of 192.168.10.23 (man-in-the-middle)</span>
+      <span class="f-meta"><code>PL-ARP-SPOOF</code><span>de:ad:be:ef:00:66 <i>→</i> 192.168.10.23</span></span></span>
+    <span class="f-tech"><b>T1557.002</b><span>Credential Access</span></span>
+    <span class="f-when">+01:30 → +03:18</span>
+    <span class="chev" aria-hidden="true"></span>
+  </summary>
+  <div class="f-body">
+    <p class="f-desc">192.168.10.23 belonged to 00:1a:2b:3c:4d:23, then de:ad:be:ef:00:66 started answering for it with 98 unsolicited ARP replies. Hosts that accept the reply send their traffic for this address to the attacker. The same MAC also claims 192.168.10.1, so it sits between those hosts: a classic man-in-the-middle, as done by arpspoof, Ettercap or Bettercap.</p>
+    <div class="f-grid">
+      <div><h4>Evidence</h4><table class="kv"><tr><th>IP address</th><td>192.168.10.23</td></tr><tr><th>Original MAC</th><td>00:1a:2b:3c:4d:23</td></tr><tr><th>Spoofing MAC</th><td>de:ad:be:ef:00:66</td></tr><tr><th>Spoofed ARP packets</th><td>55</td></tr><tr><th>Unsolicited replies from MAC</th><td>98</td></tr><tr><th>Other IPs claimed by MAC</th><td>192.168.10.1</td></tr><tr><th>Reply flood</th><td>yes</td></tr>
+        <tr><th>First seen</th><td>2025-12-04 00:01:30 UTC</td></tr>
+        <tr><th>Last seen</th><td>2025-12-04 00:03:18 UTC (1m 48s)</td></tr>
+        <tr><th>Events</th><td>55</td></tr></table></div>
+      <div><h4>What to do</h4><p>Find the switch port that de:ad:be:ef:00:66 is on and isolate it. Enable Dynamic ARP Inspection and DHCP snooping on the switches, and treat traffic during this window as exposed.</p>
+        <h4>MITRE ATT&amp;CK</h4>
+        <a class="mitre" href="https://attack.mitre.org/techniques/T1557/002/" target="_blank" rel="noopener">
+          <b>T1557.002</b> Adversary-in-the-Middle: ARP Cache Poisoning<span>Credential Access ↗</span></a></div>
+    </div>
+  </div>
+</details>
+<details class="finding" id="f-pl-cred-clear-1764806421200" data-sev="high" data-search="cleartext ftp credentials for 1 account pl-cred-clear 192.168.10.23 192.168.10.10 t1040 network sniffing credential access">
+  <summary>
+    <span class="stripe s-high"></span>
+    <span class="sev sev-high">high</span>
+    <span class="f-main"><span class="f-title">Cleartext FTP credentials for 1 account</span>
+      <span class="f-meta"><code>PL-CRED-CLEAR</code><span>192.168.10.23 <i>→</i> 192.168.10.10</span></span></span>
+    <span class="f-tech"><b>T1040</b><span>Credential Access</span></span>
+    <span class="f-when">+00:21 → +00:21</span>
+    <span class="chev" aria-hidden="true"></span>
+  </summary>
+  <div class="f-body">
+    <p class="f-desc">192.168.10.23 sent a username and password to 192.168.10.10 over FTP without encryption, so anyone able to capture this traffic, as this capture did, can read them. The server accepted the login.</p>
+    <div class="f-grid">
+      <div><h4>Evidence</h4><table class="kv"><tr><th>Protocol</th><td>FTP</td></tr><tr><th>Credentials seen</th><td>1</td></tr><tr><th>Accounts</th><td>1</td></tr><tr><th>Examples</th><td>alice / S•••••••••• (11 chars)</td></tr><tr><th>Login succeeded</th><td>yes (server replied 230)</td></tr>
+        <tr><th>First seen</th><td>2025-12-04 00:00:21 UTC</td></tr>
+        <tr><th>Last seen</th><td>2025-12-04 00:00:21 UTC (0 ms)</td></tr>
+        <tr><th>Events</th><td>1</td></tr></table></div>
+      <div><h4>What to do</h4><p>Rotate the exposed passwords. Replace the protocol with its encrypted version (SFTP or FTPS, IMAPS, POP3S, SMTP with STARTTLS, HTTPS) and disable the plaintext one.</p>
+        <h4>MITRE ATT&amp;CK</h4>
+        <a class="mitre" href="https://attack.mitre.org/techniques/T1040/" target="_blank" rel="noopener">
+          <b>T1040</b> Network Sniffing<span>Credential Access ↗</span></a></div>
+    </div>
+  </div>
+</details>
+<details class="finding" id="f-pl-scan-port-1764806460000" data-sev="high" data-search="tcp syn (half-open) scan of 1,024 ports pl-scan-port 192.168.10.66 192.168.10.10 t1046 network service discovery discovery">
+  <summary>
+    <span class="stripe s-high"></span>
+    <span class="sev sev-high">high</span>
+    <span class="f-main"><span class="f-title">TCP SYN (half-open) scan of 1,024 ports</span>
+      <span class="f-meta"><code>PL-SCAN-PORT</code><span>192.168.10.66 <i>→</i> 192.168.10.10</span></span></span>
+    <span class="f-tech"><b>T1046</b><span>Discovery</span></span>
+    <span class="f-when">+01:00 → +02:49</span>
+    <span class="chev" aria-hidden="true"></span>
+  </summary>
+  <div class="f-body">
+    <p class="f-desc">192.168.10.66 probed 1,024 distinct ports on 192.168.10.10 and found 4 open. This is the footprint of a TCP SYN (half-open) scan, typically Nmap or masscan, mapping which services the host exposes.</p>
+    <div class="f-grid">
+      <div><h4>Evidence</h4><table class="kv"><tr><th>Scan type</th><td>TCP SYN (half-open) scan</td></tr><tr><th>Ports probed</th><td>1024</td></tr><tr><th>Port ranges</th><td>1-1024</td></tr><tr><th>Probes</th><td>1264</td></tr><tr><th>Peak ports in window</th><td>1024</td></tr><tr><th>Rate per second</th><td>11.6</td></tr><tr><th>Open ports found</th><td>21 (FTP), 22 (SSH), 80 (HTTP), 443 (HTTPS)</td></tr>
+        <tr><th>First seen</th><td>2025-12-04 00:01:00 UTC</td></tr>
+        <tr><th>Last seen</th><td>2025-12-04 00:02:49 UTC (1m 49s)</td></tr>
+        <tr><th>Events</th><td>1,264</td></tr></table></div>
+      <div><h4>What to do</h4><p>Confirm whether this scan was authorised. If not, block the source at the perimeter, review the exposed services listed, and close any that do not need to be reachable.</p>
+        <h4>MITRE ATT&amp;CK</h4>
+        <a class="mitre" href="https://attack.mitre.org/techniques/T1046/" target="_blank" rel="noopener">
+          <b>T1046</b> Network Service Discovery<span>Discovery ↗</span></a></div>
+    </div>
+  </div>
+</details>
+<details class="finding" id="f-pl-brute-svc-1764806466952" data-sev="high" data-search="ssh brute force: 181 login attempts pl-brute-svc 192.168.10.66 192.168.10.10 t1110.001 brute force: password guessing credential access">
+  <summary>
+    <span class="stripe s-high"></span>
+    <span class="sev sev-high">high</span>
+    <span class="f-main"><span class="f-title">SSH brute force: 181 login attempts</span>
+      <span class="f-meta"><code>PL-BRUTE-SVC</code><span>192.168.10.66 <i>→</i> 192.168.10.10</span></span></span>
+    <span class="f-tech"><b>T1110.001</b><span>Credential Access</span></span>
+    <span class="f-when">+01:06 → +02:49</span>
+    <span class="chev" aria-hidden="true"></span>
+  </summary>
+  <div class="f-body">
+    <p class="f-desc">192.168.10.66 opened 181 new connections to SSH on 192.168.10.10 (106 per minute). Each connection to a login service is one password attempt, which is the pattern of Hydra, Medusa or an SSH botnet.</p>
+    <div class="f-grid">
+      <div><h4>Evidence</h4><table class="kv"><tr><th>Service</th><td>22/tcp (SSH)</td></tr><tr><th>Connection attempts</th><td>181</td></tr><tr><th>Attempts per minute</th><td>106.3</td></tr><tr><th>Peak in window</th><td>180</td></tr>
+        <tr><th>First seen</th><td>2025-12-04 00:01:06 UTC</td></tr>
+        <tr><th>Last seen</th><td>2025-12-04 00:02:49 UTC (1m 42s)</td></tr>
+        <tr><th>Events</th><td>181</td></tr></table></div>
+      <div><h4>What to do</h4><p>Check 192.168.10.10&#x27;s SSH logs for a successful login from 192.168.10.66. Block the source, enforce key-based or multi-factor authentication, and add rate limiting such as fail2ban.</p>
+        <h4>MITRE ATT&amp;CK</h4>
+        <a class="mitre" href="https://attack.mitre.org/techniques/T1110/001/" target="_blank" rel="noopener">
+          <b>T1110.001</b> Brute Force: Password Guessing<span>Credential Access ↗</span></a></div>
+    </div>
+  </div>
+</details>
+<details class="finding" id="f-pl-dns-tunnel-1764806585000" data-sev="high" data-search="dns tunneling to sync-cdn-telemetry.com pl-dns-tunnel 192.168.10.23 sync-cdn-telemetry.com t1071.004 application layer protocol: dns command and control">
+  <summary>
+    <span class="stripe s-high"></span>
+    <span class="sev sev-high">high</span>
+    <span class="f-main"><span class="f-title">DNS tunneling to sync-cdn-telemetry.com</span>
+      <span class="f-meta"><code>PL-DNS-TUNNEL</code><span>192.168.10.23 <i>→</i> sync-cdn-telemetry.com</span></span></span>
+    <span class="f-tech"><b>T1071.004</b><span>Command and Control</span></span>
+    <span class="f-when">+03:05 → +03:42</span>
+    <span class="chev" aria-hidden="true"></span>
+  </summary>
+  <div class="f-body">
+    <p class="f-desc">192.168.10.23 sent 150 queries for 150 unique subdomains of sync-cdn-telemetry.com, averaging 52 characters of near-random text. Encoding data into query names lets malware talk to its server, or leak files, through DNS when other traffic is blocked (iodine, dnscat2, DNSExfiltrator).</p>
+    <div class="f-grid">
+      <div><h4>Evidence</h4><table class="kv"><tr><th>Domain</th><td>sync-cdn-telemetry.com</td></tr><tr><th>Queries</th><td>150</td></tr><tr><th>Unique subdomains</th><td>150</td></tr><tr><th>Average subdomain length</th><td>52.0</td></tr><tr><th>Average entropy bits</th><td>4.57</td></tr><tr><th>Encoded bytes in names</th><td>7800</td></tr><tr><th>Query types</th><td>TXT x150</td></tr><tr><th>Resolvers</th><td>192.168.10.1</td></tr><tr><th>Example query</th><td>p5fxg2lhyzlwpjfxapgrbveogycbqxxeqjdo7nps.jhkbubdg.0000.sync-cdn-telemetry.com</td></tr>
+        <tr><th>First seen</th><td>2025-12-04 00:03:05 UTC</td></tr>
+        <tr><th>Last seen</th><td>2025-12-04 00:03:42 UTC (37.2 s)</td></tr>
+        <tr><th>Events</th><td>150</td></tr></table></div>
+      <div><h4>What to do</h4><p>Isolate 192.168.10.23 and investigate it for malware. Block sync-cdn-telemetry.com at the resolver, and only allow DNS to your own resolvers so clients cannot reach arbitrary name servers.</p>
+        <h4>MITRE ATT&amp;CK</h4>
+        <a class="mitre" href="https://attack.mitre.org/techniques/T1071/004/" target="_blank" rel="noopener">
+          <b>T1071.004</b> Application Layer Protocol: DNS<span>Command and Control ↗</span></a></div>
+    </div>
+  </div>
+</details>
+<details class="finding" id="f-pl-dos-syn-1764806640000" data-sev="high" data-search="syn flood against 192.168.10.10, peak 801 packets/s pl-dos-syn 6,403 sources 192.168.10.10 t1499.001 endpoint denial of service: os exhaustion flood impact">
+  <summary>
+    <span class="stripe s-high"></span>
+    <span class="sev sev-high">high</span>
+    <span class="f-main"><span class="f-title">SYN flood against 192.168.10.10, peak 801 packets/s</span>
+      <span class="f-meta"><code>PL-DOS-SYN</code><span>6,403 sources <i>→</i> 192.168.10.10</span></span></span>
+    <span class="f-tech"><b>T1499.001</b><span>Impact</span></span>
+    <span class="f-when">+04:00 → +04:08</span>
+    <span class="chev" aria-hidden="true"></span>
+  </summary>
+  <div class="f-body">
+    <p class="f-desc">192.168.10.10 received 6,403 TCP SYN packets, opening half-open connections that exhaust the host&#x27;s connection table. The rate stayed above 200/s for 8 seconds, from many sources at once, which suggests spoofed or distributed traffic.</p>
+    <div class="f-grid">
+      <div><h4>Evidence</h4><table class="kv"><tr><th>Peak packets per second</th><td>801</td></tr><tr><th>Average packets per second</th><td>800.4</td></tr><tr><th>Packets</th><td>6403</td></tr><tr><th>Duration seconds</th><td>8</td></tr><tr><th>Distinct sources</th><td>6,403</td></tr><tr><th>Spoofed sources likely</th><td>yes</td></tr><tr><th>Top sources</th><td>192.168.10.66 (1,264), 192.168.10.23 (52), 192.168.10.5 (36)</td></tr><tr><th>Target port</th><td>80 (HTTP)</td></tr><tr><th>SYN-ACK replies</th><td>332</td></tr><tr><th>Handshake completion</th><td>5.2%</td></tr>
+        <tr><th>First seen</th><td>2025-12-04 00:04:00 UTC</td></tr>
+        <tr><th>Last seen</th><td>2025-12-04 00:04:08 UTC (8.0 s)</td></tr>
+        <tr><th>Events</th><td>6,403</td></tr></table></div>
+      <div><h4>What to do</h4><p>Rate-limit or filter the traffic upstream, enable SYN cookies for SYN floods, and contact your provider&#x27;s DDoS protection if the attack exceeds your link capacity.</p>
+        <h4>MITRE ATT&amp;CK</h4>
+        <a class="mitre" href="https://attack.mitre.org/techniques/T1499/001/" target="_blank" rel="noopener">
+          <b>T1499.001</b> Endpoint Denial of Service: OS Exhaustion Flood<span>Impact ↗</span></a></div>
+    </div>
+  </div>
+</details>
+<details class="finding" id="f-pl-scan-ping-1764806440010" data-sev="medium" data-search="ping sweep across 254 hosts pl-scan-ping 192.168.10.66 254 hosts t1018 remote system discovery discovery">
+  <summary>
+    <span class="stripe s-medium"></span>
+    <span class="sev sev-medium">medium</span>
+    <span class="f-main"><span class="f-title">Ping sweep across 254 hosts</span>
+      <span class="f-meta"><code>PL-SCAN-PING</code><span>192.168.10.66 <i>→</i> 254 hosts</span></span></span>
+    <span class="f-tech"><b>T1018</b><span>Discovery</span></span>
+    <span class="f-when">+00:40 → +00:42</span>
+    <span class="chev" aria-hidden="true"></span>
+  </summary>
+  <div class="f-body">
+    <p class="f-desc">192.168.10.66 sent ICMP echo requests to 254 hosts, mapping which addresses are alive. Host discovery usually comes right before port scanning.</p>
+    <div class="f-grid">
+      <div><h4>Evidence</h4><table class="kv"><tr><th>Hosts pinged</th><td>254</td></tr><tr><th>Echo requests</th><td>254</td></tr><tr><th>Sample targets</th><td>192.168.10.1, 192.168.10.10, 192.168.10.100, 192.168.10.101, 192.168.10.102, 192.168.10.103, 192.168.10.104, 192.168.10.105</td></tr><tr><th>Peak hosts in window</th><td>254</td></tr>
+        <tr><th>First seen</th><td>2025-12-04 00:00:40 UTC</td></tr>
+        <tr><th>Last seen</th><td>2025-12-04 00:00:42 UTC (2.5 s)</td></tr>
+        <tr><th>Events</th><td>254</td></tr></table></div>
+      <div><h4>What to do</h4><p>Verify the source is an authorised scanner or monitoring system.</p>
+        <h4>MITRE ATT&amp;CK</h4>
+        <a class="mitre" href="https://attack.mitre.org/techniques/T1018/" target="_blank" rel="noopener">
+          <b>T1018</b> Remote System Discovery<span>Discovery ↗</span></a></div>
+    </div>
+  </div>
+</details>
+<details class="finding" id="f-pl-brute-http-1764806550003" data-sev="medium" data-search="web login brute force on /wp-login.php: 60 attempts pl-brute-http 192.168.10.66 192.168.10.10 t1110.001 brute force: password guessing credential access">
+  <summary>
+    <span class="stripe s-medium"></span>
+    <span class="sev sev-medium">medium</span>
+    <span class="f-main"><span class="f-title">Web login brute force on /wp-login.php: 60 attempts</span>
+      <span class="f-meta"><code>PL-BRUTE-HTTP</code><span>192.168.10.66 <i>→</i> 192.168.10.10</span></span></span>
+    <span class="f-tech"><b>T1110.001</b><span>Credential Access</span></span>
+    <span class="f-when">+02:30 → +02:38</span>
+    <span class="chev" aria-hidden="true"></span>
+  </summary>
+  <div class="f-body">
+    <p class="f-desc">192.168.10.66 submitted the login form at intranet.local/wp-login.php 60 times. Automated tools such as Hydra or Burp Intruder produce this pattern.</p>
+    <div class="f-grid">
+      <div><h4>Evidence</h4><table class="kv"><tr><th>Login URL</th><td>http://intranet.local/wp-login.php</td></tr><tr><th>Post requests</th><td>60</td></tr><tr><th>Peak in window</th><td>60</td></tr><tr><th>Usernames tried</th><td>1</td></tr><tr><th>Top usernames</th><td>admin</td></tr><tr><th>Responses</th><td>200 x59, 302 x1</td></tr>
+        <tr><th>First seen</th><td>2025-12-04 00:02:30 UTC</td></tr>
+        <tr><th>Last seen</th><td>2025-12-04 00:02:38 UTC (8.8 s)</td></tr>
+        <tr><th>Events</th><td>60</td></tr></table></div>
+      <div><h4>What to do</h4><p>Add rate limiting and account lockout to the login endpoint, require MFA, serve it over HTTPS, and review the application log for any successful login from the source.</p>
+        <h4>MITRE ATT&amp;CK</h4>
+        <a class="mitre" href="https://attack.mitre.org/techniques/T1110/001/" target="_blank" rel="noopener">
+          <b>T1110.001</b> Brute Force: Password Guessing<span>Credential Access ↗</span></a></div>
+    </div>
+  </div>
+</details>
+<details class="finding" id="f-pl-cred-clear-1764806550003" data-sev="medium" data-search="cleartext http form credentials for 1 account pl-cred-clear 192.168.10.66 192.168.10.10 t1040 network sniffing credential access">
+  <summary>
+    <span class="stripe s-medium"></span>
+    <span class="sev sev-medium">medium</span>
+    <span class="f-main"><span class="f-title">Cleartext HTTP form credentials for 1 account</span>
+      <span class="f-meta"><code>PL-CRED-CLEAR</code><span>192.168.10.66 <i>→</i> 192.168.10.10</span></span></span>
+    <span class="f-tech"><b>T1040</b><span>Credential Access</span></span>
+    <span class="f-when">+02:30 → +02:38</span>
+    <span class="chev" aria-hidden="true"></span>
+  </summary>
+  <div class="f-body">
+    <p class="f-desc">192.168.10.66 sent a username and password to 192.168.10.10 over HTTP form without encryption, so anyone able to capture this traffic, as this capture did, can read them.</p>
+    <div class="f-grid">
+      <div><h4>Evidence</h4><table class="kv"><tr><th>Protocol</th><td>HTTP form</td></tr><tr><th>Credentials seen</th><td>60</td></tr><tr><th>Accounts</th><td>1</td></tr><tr><th>Examples</th><td>admin / l•••••••• (9 chars)</td></tr>
+        <tr><th>First seen</th><td>2025-12-04 00:02:30 UTC</td></tr>
+        <tr><th>Last seen</th><td>2025-12-04 00:02:38 UTC (8.8 s)</td></tr>
+        <tr><th>Events</th><td>60</td></tr></table></div>
+      <div><h4>What to do</h4><p>Rotate the exposed passwords. Replace the protocol with its encrypted version (SFTP or FTPS, IMAPS, POP3S, SMTP with STARTTLS, HTTPS) and disable the plaintext one.</p>
+        <h4>MITRE ATT&amp;CK</h4>
+        <a class="mitre" href="https://attack.mitre.org/techniques/T1040/" target="_blank" rel="noopener">
+          <b>T1040</b> Network Sniffing<span>Credential Access ↗</span></a></div>
+    </div>
+  </div>
+</details>
+<details class="finding" id="f-pl-cred-clear-1764806565003" data-sev="medium" data-search="cleartext http basic auth credentials for 1 account pl-cred-clear 192.168.10.5 192.168.10.10 t1040 network sniffing credential access">
+  <summary>
+    <span class="stripe s-medium"></span>
+    <span class="sev sev-medium">medium</span>
+    <span class="f-main"><span class="f-title">Cleartext HTTP Basic auth credentials for 1 account</span>
+      <span class="f-meta"><code>PL-CRED-CLEAR</code><span>192.168.10.5 <i>→</i> 192.168.10.10</span></span></span>
+    <span class="f-tech"><b>T1040</b><span>Credential Access</span></span>
+    <span class="f-when">+02:45 → +02:45</span>
+    <span class="chev" aria-hidden="true"></span>
+  </summary>
+  <div class="f-body">
+    <p class="f-desc">192.168.10.5 sent a username and password to 192.168.10.10 over HTTP Basic auth without encryption, so anyone able to capture this traffic, as this capture did, can read them.</p>
+    <div class="f-grid">
+      <div><h4>Evidence</h4><table class="kv"><tr><th>Protocol</th><td>HTTP Basic auth</td></tr><tr><th>Credentials seen</th><td>1</td></tr><tr><th>Accounts</th><td>1</td></tr><tr><th>Examples</th><td>svc_backup / B•••••••••• (11 chars)</td></tr>
+        <tr><th>First seen</th><td>2025-12-04 00:02:45 UTC</td></tr>
+        <tr><th>Last seen</th><td>2025-12-04 00:02:45 UTC (0 ms)</td></tr>
+        <tr><th>Events</th><td>1</td></tr></table></div>
+      <div><h4>What to do</h4><p>Rotate the exposed passwords. Replace the protocol with its encrypted version (SFTP or FTPS, IMAPS, POP3S, SMTP with STARTTLS, HTTPS) and disable the plaintext one.</p>
+        <h4>MITRE ATT&amp;CK</h4>
+        <a class="mitre" href="https://attack.mitre.org/techniques/T1040/" target="_blank" rel="noopener">
+          <b>T1040</b> Network Sniffing<span>Credential Access ↗</span></a></div>
+    </div>
+  </div>
+</details>
+<details class="finding" id="f-pl-dos-icmp-1764806662000" data-sev="medium" data-search="icmp flood against 192.168.10.10, peak 500 packets/s pl-dos-icmp 203.0.113.50 192.168.10.10 t1498.001 network denial of service: direct network flood impact">
+  <summary>
+    <span class="stripe s-medium"></span>
+    <span class="sev sev-medium">medium</span>
+    <span class="f-main"><span class="f-title">ICMP flood against 192.168.10.10, peak 500 packets/s</span>
+      <span class="f-meta"><code>PL-DOS-ICMP</code><span>203.0.113.50 <i>→</i> 192.168.10.10</span></span></span>
+    <span class="f-tech"><b>T1498.001</b><span>Impact</span></span>
+    <span class="f-when">+04:22 → +04:27</span>
+    <span class="chev" aria-hidden="true"></span>
+  </summary>
+  <div class="f-body">
+    <p class="f-desc">192.168.10.10 received 2,500 ICMP echo requests, saturating its bandwidth and CPU. The rate stayed above 200/s for 5 seconds, mostly from 203.0.113.50.</p>
+    <div class="f-grid">
+      <div><h4>Evidence</h4><table class="kv"><tr><th>Peak packets per second</th><td>500</td></tr><tr><th>Average packets per second</th><td>500.0</td></tr><tr><th>Packets</th><td>2500</td></tr><tr><th>Duration seconds</th><td>5</td></tr><tr><th>Distinct sources</th><td>2</td></tr><tr><th>Spoofed sources likely</th><td>no</td></tr><tr><th>Top sources</th><td>203.0.113.50 (2,500), 192.168.10.66 (1)</td></tr>
+        <tr><th>First seen</th><td>2025-12-04 00:04:22 UTC</td></tr>
+        <tr><th>Last seen</th><td>2025-12-04 00:04:27 UTC (5.0 s)</td></tr>
+        <tr><th>Events</th><td>2,500</td></tr></table></div>
+      <div><h4>What to do</h4><p>Rate-limit or filter the traffic upstream, enable SYN cookies for SYN floods, and contact your provider&#x27;s DDoS protection if the attack exceeds your link capacity.</p>
+        <h4>MITRE ATT&amp;CK</h4>
+        <a class="mitre" href="https://attack.mitre.org/techniques/T1498/001/" target="_blank" rel="noopener">
+          <b>T1498.001</b> Network Denial of Service: Direct Network Flood<span>Impact ↗</span></a></div>
+    </div>
+  </div>
+</details></div>
+    <p id="nomatch" class="empty" hidden>No findings match.</p>
+  </section>
+
+  <section class="grid2">
+    <div class="card"><div class="card-head"><h2>Hosts behind the findings</h2></div><ul class="offenders"><li><span class="dot s-critical"></span><code>de:ad:be:ef:00:66</code><span class="muted">2 findings · Credential Access</span></li><li><span class="dot s-high"></span><code>192.168.10.66</code><span class="muted">5 findings · Credential Access, Discovery</span></li><li><span class="dot s-high"></span><code>192.168.10.23</code><span class="muted">2 findings · Credential Access, Command and Control</span></li><li><span class="dot s-medium"></span><code>192.168.10.5</code><span class="muted">1 finding · Credential Access</span></li><li><span class="dot s-medium"></span><code>203.0.113.50</code><span class="muted">1 finding · Impact</span></li></ul></div>
+    <div class="card"><div class="card-head"><h2>Protocol mix</h2></div><div class="donut"><svg viewBox="0 0 160 160" role="img" aria-label="Protocol mix"><path d="M80.00,10.00 A70,70 0 0 1 103.08,146.09 L95.17,123.43 A46,46 0 0 0 80.00,34.00 Z" fill="var(--c1)" class="slice"><title>HTTP: 7,424 packets (44.7%)</title></path><path d="M103.08,146.09 A70,70 0 0 1 34.37,133.08 L50.01,114.88 A46,46 0 0 0 95.17,123.43 Z" fill="var(--c2)" class="slice"><title>ICMP: 2,768 packets (16.6%)</title></path><path d="M34.37,133.08 A70,70 0 0 1 10.19,85.19 L34.13,83.41 A46,46 0 0 0 50.01,114.88 Z" fill="var(--c3)" class="slice"><title>HTTPS: 2,081 packets (12.5%)</title></path><path d="M10.19,85.19 A70,70 0 0 1 25.57,35.98 L44.23,51.07 A46,46 0 0 0 34.13,83.41 Z" fill="var(--c4)" class="slice"><title>Other TCP: 1,996 packets (12.0%)</title></path><path d="M25.57,35.98 A70,70 0 0 1 52.02,15.83 L61.61,37.83 A46,46 0 0 0 44.23,51.07 Z" fill="var(--c5)" class="slice"><title>SSH: 1,269 packets (7.6%)</title></path><path d="M52.02,15.83 A70,70 0 0 1 74.93,10.18 L76.67,34.12 A46,46 0 0 0 61.61,37.83 Z" fill="var(--c6)" class="slice"><title>DNS: 896 packets (5.4%)</title></path><path d="M74.93,10.18 A70,70 0 0 1 80.00,10.00 L80.00,34.00 A46,46 0 0 0 76.67,34.12 Z" fill="var(--muted-2)" class="slice"><title>Other: 192 packets (1.2%)</title></path><text x="80" y="78" text-anchor="middle" class="donut-n">16.6k</text><text x="80" y="96" text-anchor="middle" class="axis">packets</text></svg><ul class="legend"><li><i style="background:var(--c1)"></i><span>HTTP</span><b>44.7%</b></li><li><i style="background:var(--c2)"></i><span>ICMP</span><b>16.6%</b></li><li><i style="background:var(--c3)"></i><span>HTTPS</span><b>12.5%</b></li><li><i style="background:var(--c4)"></i><span>Other TCP</span><b>12.0%</b></li><li><i style="background:var(--c5)"></i><span>SSH</span><b>7.6%</b></li><li><i style="background:var(--c6)"></i><span>DNS</span><b>5.4%</b></li><li><i style="background:var(--muted-2)"></i><span>Other</span><b>1.2%</b></li></ul></div></div>
+    <div class="card"><div class="card-head"><h2>Top talkers</h2><span class="muted">Bytes sent</span></div><div class="bars"><div class="bar-row" title="203.0.113.50 sent 239.3 KB"><span class="bar-label">203.0.113.50</span><span class="bar-track"><span class="bar-fill" style="width:100.0%;background:var(--accent)"></span></span><span class="bar-value">239.3 KB</span></div><div class="bar-row" title="192.168.10.23 sent 149.2 KB"><span class="bar-label">192.168.10.23</span><span class="bar-track"><span class="bar-fill" style="width:62.4%;background:var(--accent)"></span></span><span class="bar-value">149.2 KB</span></div><div class="bar-row" title="192.168.10.66 sent 130.5 KB"><span class="bar-label">192.168.10.66</span><span class="bar-track"><span class="bar-fill" style="width:54.5%;background:var(--accent)"></span></span><span class="bar-value">130.5 KB</span></div><div class="bar-row" title="192.168.10.10 sent 117.4 KB"><span class="bar-label">192.168.10.10</span><span class="bar-track"><span class="bar-fill" style="width:49.1%;background:var(--accent)"></span></span><span class="bar-value">117.4 KB</span></div><div class="bar-row" title="192.168.10.5 sent 98.7 KB"><span class="bar-label">192.168.10.5</span><span class="bar-track"><span class="bar-fill" style="width:41.2%;background:var(--accent)"></span></span><span class="bar-value">98.7 KB</span></div><div class="bar-row" title="13.107.42.14 sent 82.4 KB"><span class="bar-label">13.107.42.14</span><span class="bar-track"><span class="bar-fill" style="width:34.4%;background:var(--accent)"></span></span><span class="bar-value">82.4 KB</span></div><div class="bar-row" title="151.101.1.140 sent 73.8 KB"><span class="bar-label">151.101.1.140</span><span class="bar-track"><span class="bar-fill" style="width:30.8%;background:var(--accent)"></span></span><span class="bar-value">73.8 KB</span></div><div class="bar-row" title="142.250.4.100 sent 73.0 KB"><span class="bar-label">142.250.4.100</span><span class="bar-track"><span class="bar-fill" style="width:30.5%;background:var(--accent)"></span></span><span class="bar-value">73.0 KB</span></div></div></div>
+    <div class="card"><div class="card-head"><h2>Top destination ports</h2><span class="muted">Packets</span></div><div class="bars"><div class="bar-row" title="7,417 packets to port 80"><span class="bar-label">80 · HTTP</span><span class="bar-track"><span class="bar-fill" style="width:100.0%;background:var(--c2)"></span></span><span class="bar-value">7,417</span></div><div class="bar-row" title="2,081 packets to port 443"><span class="bar-label">443 · HTTPS</span><span class="bar-track"><span class="bar-fill" style="width:28.1%;background:var(--c2)"></span></span><span class="bar-value">2,081</span></div><div class="bar-row" title="1,269 packets to port 22"><span class="bar-label">22 · SSH</span><span class="bar-track"><span class="bar-fill" style="width:17.1%;background:var(--c2)"></span></span><span class="bar-value">1,269</span></div><div class="bar-row" title="896 packets to port 53"><span class="bar-label">53 · DNS</span><span class="bar-track"><span class="bar-fill" style="width:12.1%;background:var(--c2)"></span></span><span class="bar-value">896</span></div><div class="bar-row" title="12 packets to port 123"><span class="bar-label">123 · NTP</span><span class="bar-track"><span class="bar-fill" style="width:1.5%;background:var(--c2)"></span></span><span class="bar-value">12</span></div><div class="bar-row" title="10 packets to port 21"><span class="bar-label">21 · FTP</span><span class="bar-track"><span class="bar-fill" style="width:1.5%;background:var(--c2)"></span></span><span class="bar-value">10</span></div><div class="bar-row" title="7 packets to port 8080"><span class="bar-label">8080 · HTTP-alt</span><span class="bar-track"><span class="bar-fill" style="width:1.5%;background:var(--c2)"></span></span><span class="bar-value">7</span></div><div class="bar-row" title="2 packets to port 830"><span class="bar-label">830</span><span class="bar-track"><span class="bar-fill" style="width:1.5%;background:var(--c2)"></span></span><span class="bar-value">2</span></div></div></div>
+  </section>
+
+  <section class="card">
+    <div class="card-head"><h2>Top conversations</h2></div>
+    <div class="table-wrap"><table class="data"><thead><tr><th>Host A</th><th>Host B</th><th>Packets</th><th>Data</th></tr></thead><tbody><tr><td><code>192.168.10.10</code></td><td><code>203.0.113.50</code></td><td>2,500</td><td>239.3 KB</td></tr><tr><td><code>192.168.10.10</code></td><td><code>192.168.10.66</code></td><td>3,730</td><td>218.4 KB</td></tr><tr><td><code>192.168.10.1</code></td><td><code>192.168.10.23</code></td><td>766</td><td>89.2 KB</td></tr><tr><td><code>151.101.1.140</code></td><td><code>192.168.10.23</code></td><td>266</td><td>70.0 KB</td></tr><tr><td><code>140.82.112.4</code></td><td><code>192.168.10.23</code></td><td>252</td><td>65.7 KB</td></tr><tr><td><code>13.107.42.14</code></td><td><code>192.168.10.23</code></td><td>238</td><td>61.2 KB</td></tr><tr><td><code>13.107.42.14</code></td><td><code>192.168.10.5</code></td><td>217</td><td>58.5 KB</td></tr><tr><td><code>142.250.4.100</code></td><td><code>192.168.10.23</code></td><td>224</td><td>58.3 KB</td></tr></tbody></table></div>
+  </section>
+</main>
+<footer class="wrap foot">
+  <span>Generated by <a href="https://github.com/Ikmal1270/packetlens" target="_blank" rel="noopener">PacketLens 1.0.0</a> in 332 ms · 11 rules · times in UTC</span>
+  <span>Findings are leads for investigation, not proof. Confirm them against host and application logs.</span>
+</footer>
+<script id="report-data" type="application/json">{"tool": {"name": "PacketLens", "version": "1.0.0"}, "capture": {"file": "demo.pcap", "size_bytes": 1808890, "sha256": "607952f878936f8df0ba4e48843e622ba6149292168178a9def58a5654d730a1", "analyzed_at": "2026-12-04T01:44:36+00:00"}, "analysis": {"elapsed_seconds": 0.332, "packets_per_second": 50128, "rules": ["PL-SCAN-PORT", "PL-SCAN-SWEEP", "PL-SCAN-PING", "PL-DOS-SYN", "PL-DOS-UDP", "PL-DOS-ICMP", "PL-BRUTE-SVC", "PL-BRUTE-HTTP", "PL-ARP-SPOOF", "PL-DNS-TUNNEL", "PL-CRED-CLEAR"]}, "summary": {"alerts": 12, "by_severity": {"critical": 2, "high": 5, "medium": 5, "low": 0}}, "alerts": [{"rule": "PL-ARP-SPOOF", "title": "ARP spoofing of 192.168.10.1 (man-in-the-middle)", "severity": "critical", "technique": {"id": "T1557.002", "name": "Adversary-in-the-Middle: ARP Cache Poisoning", "tactic": "Credential Access", "url": "https://attack.mitre.org/techniques/T1557/002/"}, "src": "de:ad:be:ef:00:66", "dst": "192.168.10.1", "first_seen": 1764806490.0, "last_seen": 1764806598.0, "count": 55, "description": "192.168.10.1 belonged to 00:1a:2b:3c:4d:01, then de:ad:be:ef:00:66 started answering for it with 98 unsolicited ARP replies. Hosts that accept the reply send their traffic for this address to the attacker. The same MAC also claims 192.168.10.23, so it sits between those hosts: a classic man-in-the-middle, as done by arpspoof, Ettercap or Bettercap.", "recommendation": "Find the switch port that de:ad:be:ef:00:66 is on and isolate it. Enable Dynamic ARP Inspection and DHCP snooping on the switches, and treat traffic during this window as exposed.", "evidence": {"ip_address": "192.168.10.1", "original_mac": "00:1a:2b:3c:4d:01", "spoofing_mac": "de:ad:be:ef:00:66", "spoofed_arp_packets": 55, "unsolicited_replies_from_mac": 98, "other_ips_claimed_by_mac": "192.168.10.23", "reply_flood": "yes"}, "duration": 108.0}, {"rule": "PL-ARP-SPOOF", "title": "ARP spoofing of 192.168.10.23 (man-in-the-middle)", "severity": "critical", "technique": {"id": "T1557.002", "name": "Adversary-in-the-Middle: ARP Cache Poisoning", "tactic": "Credential Access", "url": "https://attack.mitre.org/techniques/T1557/002/"}, "src": "de:ad:be:ef:00:66", "dst": "192.168.10.23", "first_seen": 1764806490.001, "last_seen": 1764806598.001, "count": 55, "description": "192.168.10.23 belonged to 00:1a:2b:3c:4d:23, then de:ad:be:ef:00:66 started answering for it with 98 unsolicited ARP replies. Hosts that accept the reply send their traffic for this address to the attacker. The same MAC also claims 192.168.10.1, so it sits between those hosts: a classic man-in-the-middle, as done by arpspoof, Ettercap or Bettercap.", "recommendation": "Find the switch port that de:ad:be:ef:00:66 is on and isolate it. Enable Dynamic ARP Inspection and DHCP snooping on the switches, and treat traffic during this window as exposed.", "evidence": {"ip_address": "192.168.10.23", "original_mac": "00:1a:2b:3c:4d:23", "spoofing_mac": "de:ad:be:ef:00:66", "spoofed_arp_packets": 55, "unsolicited_replies_from_mac": 98, "other_ips_claimed_by_mac": "192.168.10.1", "reply_flood": "yes"}, "duration": 108.0}, {"rule": "PL-CRED-CLEAR", "title": "Cleartext FTP credentials for 1 account", "severity": "high", "technique": {"id": "T1040", "name": "Network Sniffing", "tactic": "Credential Access", "url": "https://attack.mitre.org/techniques/T1040/"}, "src": "192.168.10.23", "dst": "192.168.10.10", "first_seen": 1764806421.2, "last_seen": 1764806421.2, "count": 1, "description": "192.168.10.23 sent a username and password to 192.168.10.10 over FTP without encryption, so anyone able to capture this traffic, as this capture did, can read them. The server accepted the login.", "recommendation": "Rotate the exposed passwords. Replace the protocol with its encrypted version (SFTP or FTPS, IMAPS, POP3S, SMTP with STARTTLS, HTTPS) and disable the plaintext one.", "evidence": {"protocol": "FTP", "credentials_seen": 1, "accounts": 1, "examples": "alice / S\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022 (11 chars)", "login_succeeded": "yes (server replied 230)"}, "duration": 0.0}, {"rule": "PL-SCAN-PORT", "title": "TCP SYN (half-open) scan of 1,024 ports", "severity": "high", "technique": {"id": "T1046", "name": "Network Service Discovery", "tactic": "Discovery", "url": "https://attack.mitre.org/techniques/T1046/"}, "src": "192.168.10.66", "dst": "192.168.10.10", "first_seen": 1764806460.0, "last_seen": 1764806569.07, "count": 1264, "description": "192.168.10.66 probed 1,024 distinct ports on 192.168.10.10 and found 4 open. This is the footprint of a TCP SYN (half-open) scan, typically Nmap or masscan, mapping which services the host exposes.", "recommendation": "Confirm whether this scan was authorised. If not, block the source at the perimeter, review the exposed services listed, and close any that do not need to be reachable.", "evidence": {"scan_type": "TCP SYN (half-open) scan", "ports_probed": 1024, "port_ranges": "1-1024", "probes": 1264, "peak_ports_in_window": 1024, "rate_per_second": 11.6, "open_ports_found": "21 (FTP), 22 (SSH), 80 (HTTP), 443 (HTTPS)"}, "duration": 109.07}, {"rule": "PL-BRUTE-SVC", "title": "SSH brute force: 181 login attempts", "severity": "high", "technique": {"id": "T1110.001", "name": "Brute Force: Password Guessing", "tactic": "Credential Access", "url": "https://attack.mitre.org/techniques/T1110/001/"}, "src": "192.168.10.66", "dst": "192.168.10.10", "first_seen": 1764806466.952, "last_seen": 1764806569.07, "count": 181, "description": "192.168.10.66 opened 181 new connections to SSH on 192.168.10.10 (106 per minute). Each connection to a login service is one password attempt, which is the pattern of Hydra, Medusa or an SSH botnet.", "recommendation": "Check 192.168.10.10's SSH logs for a successful login from 192.168.10.66. Block the source, enforce key-based or multi-factor authentication, and add rate limiting such as fail2ban.", "evidence": {"service": "22/tcp (SSH)", "connection_attempts": 181, "attempts_per_minute": 106.3, "peak_in_window": 180}, "duration": 102.118}, {"rule": "PL-DNS-TUNNEL", "title": "DNS tunneling to sync-cdn-telemetry.com", "severity": "high", "technique": {"id": "T1071.004", "name": "Application Layer Protocol: DNS", "tactic": "Command and Control", "url": "https://attack.mitre.org/techniques/T1071/004/"}, "src": "192.168.10.23", "dst": "sync-cdn-telemetry.com", "first_seen": 1764806585.0, "last_seen": 1764806622.25, "count": 150, "description": "192.168.10.23 sent 150 queries for 150 unique subdomains of sync-cdn-telemetry.com, averaging 52 characters of near-random text. Encoding data into query names lets malware talk to its server, or leak files, through DNS when other traffic is blocked (iodine, dnscat2, DNSExfiltrator).", "recommendation": "Isolate 192.168.10.23 and investigate it for malware. Block sync-cdn-telemetry.com at the resolver, and only allow DNS to your own resolvers so clients cannot reach arbitrary name servers.", "evidence": {"domain": "sync-cdn-telemetry.com", "queries": 150, "unique_subdomains": 150, "average_subdomain_length": 52.0, "average_entropy_bits": 4.57, "encoded_bytes_in_names": 7800, "query_types": "TXT x150", "resolvers": "192.168.10.1", "example_query": "p5fxg2lhyzlwpjfxapgrbveogycbqxxeqjdo7nps.jhkbubdg.0000.sync-cdn-telemetry.com"}, "duration": 37.25}, {"rule": "PL-DOS-SYN", "title": "SYN flood against 192.168.10.10, peak 801 packets/s", "severity": "high", "technique": {"id": "T1499.001", "name": "Endpoint Denial of Service: OS Exhaustion Flood", "tactic": "Impact", "url": "https://attack.mitre.org/techniques/T1499/001/"}, "src": "6,403 sources", "dst": "192.168.10.10", "first_seen": 1764806640.0, "last_seen": 1764806648.0, "count": 6403, "description": "192.168.10.10 received 6,403 TCP SYN packets, opening half-open connections that exhaust the host's connection table. The rate stayed above 200/s for 8 seconds, from many sources at once, which suggests spoofed or distributed traffic.", "recommendation": "Rate-limit or filter the traffic upstream, enable SYN cookies for SYN floods, and contact your provider's DDoS protection if the attack exceeds your link capacity.", "evidence": {"peak_packets_per_second": 801, "average_packets_per_second": 800.4, "packets": 6403, "duration_seconds": 8, "distinct_sources": "6,403", "spoofed_sources_likely": "yes", "top_sources": "192.168.10.66 (1,264), 192.168.10.23 (52), 192.168.10.5 (36)", "target_port": "80 (HTTP)", "syn_ack_replies": 332, "handshake_completion": "5.2%"}, "duration": 8.0}, {"rule": "PL-SCAN-PING", "title": "Ping sweep across 254 hosts", "severity": "medium", "technique": {"id": "T1018", "name": "Remote System Discovery", "tactic": "Discovery", "url": "https://attack.mitre.org/techniques/T1018/"}, "src": "192.168.10.66", "dst": "254 hosts", "first_seen": 1764806440.01, "last_seen": 1764806442.54, "count": 254, "description": "192.168.10.66 sent ICMP echo requests to 254 hosts, mapping which addresses are alive. Host discovery usually comes right before port scanning.", "recommendation": "Verify the source is an authorised scanner or monitoring system.", "evidence": {"hosts_pinged": 254, "echo_requests": 254, "sample_targets": "192.168.10.1, 192.168.10.10, 192.168.10.100, 192.168.10.101, 192.168.10.102, 192.168.10.103, 192.168.10.104, 192.168.10.105", "peak_hosts_in_window": 254}, "duration": 2.53}, {"rule": "PL-BRUTE-HTTP", "title": "Web login brute force on /wp-login.php: 60 attempts", "severity": "medium", "technique": {"id": "T1110.001", "name": "Brute Force: Password Guessing", "tactic": "Credential Access", "url": "https://attack.mitre.org/techniques/T1110/001/"}, "src": "192.168.10.66", "dst": "192.168.10.10", "first_seen": 1764806550.003, "last_seen": 1764806558.853, "count": 60, "description": "192.168.10.66 submitted the login form at intranet.local/wp-login.php 60 times. Automated tools such as Hydra or Burp Intruder produce this pattern.", "recommendation": "Add rate limiting and account lockout to the login endpoint, require MFA, serve it over HTTPS, and review the application log for any successful login from the source.", "evidence": {"login_url": "http://intranet.local/wp-login.php", "post_requests": 60, "peak_in_window": 60, "usernames_tried": 1, "top_usernames": "admin", "responses": "200 x59, 302 x1"}, "duration": 8.85}, {"rule": "PL-CRED-CLEAR", "title": "Cleartext HTTP form credentials for 1 account", "severity": "medium", "technique": {"id": "T1040", "name": "Network Sniffing", "tactic": "Credential Access", "url": "https://attack.mitre.org/techniques/T1040/"}, "src": "192.168.10.66", "dst": "192.168.10.10", "first_seen": 1764806550.003, "last_seen": 1764806558.853, "count": 60, "description": "192.168.10.66 sent a username and password to 192.168.10.10 over HTTP form without encryption, so anyone able to capture this traffic, as this capture did, can read them.", "recommendation": "Rotate the exposed passwords. Replace the protocol with its encrypted version (SFTP or FTPS, IMAPS, POP3S, SMTP with STARTTLS, HTTPS) and disable the plaintext one.", "evidence": {"protocol": "HTTP form", "credentials_seen": 60, "accounts": 1, "examples": "admin / l\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022 (9 chars)"}, "duration": 8.85}, {"rule": "PL-CRED-CLEAR", "title": "Cleartext HTTP Basic auth credentials for 1 account", "severity": "medium", "technique": {"id": "T1040", "name": "Network Sniffing", "tactic": "Credential Access", "url": "https://attack.mitre.org/techniques/T1040/"}, "src": "192.168.10.5", "dst": "192.168.10.10", "first_seen": 1764806565.003, "last_seen": 1764806565.003, "count": 1, "description": "192.168.10.5 sent a username and password to 192.168.10.10 over HTTP Basic auth without encryption, so anyone able to capture this traffic, as this capture did, can read them.", "recommendation": "Rotate the exposed passwords. Replace the protocol with its encrypted version (SFTP or FTPS, IMAPS, POP3S, SMTP with STARTTLS, HTTPS) and disable the plaintext one.", "evidence": {"protocol": "HTTP Basic auth", "credentials_seen": 1, "accounts": 1, "examples": "svc_backup / B\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022 (11 chars)"}, "duration": 0.0}, {"rule": "PL-DOS-ICMP", "title": "ICMP flood against 192.168.10.10, peak 500 packets/s", "severity": "medium", "technique": {"id": "T1498.001", "name": "Network Denial of Service: Direct Network Flood", "tactic": "Impact", "url": "https://attack.mitre.org/techniques/T1498/001/"}, "src": "203.0.113.50", "dst": "192.168.10.10", "first_seen": 1764806662.0, "last_seen": 1764806667.0, "count": 2500, "description": "192.168.10.10 received 2,500 ICMP echo requests, saturating its bandwidth and CPU. The rate stayed above 200/s for 5 seconds, mostly from 203.0.113.50.", "recommendation": "Rate-limit or filter the traffic upstream, enable SYN cookies for SYN floods, and contact your provider's DDoS protection if the attack exceeds your link capacity.", "evidence": {"peak_packets_per_second": 500, "average_packets_per_second": 500.0, "packets": 2500, "duration_seconds": 5, "distinct_sources": "2", "spoofed_sources_likely": "no", "top_sources": "203.0.113.50 (2,500), 192.168.10.66 (1)"}, "duration": 5.0}], "stats": {"packets": 16626, "bytes": 1542850, "hosts": 6661, "first_seen": 1764806400.0, "last_seen": 1764806699.099733, "duration": 299.1, "packets_per_second": 55.59, "protocols": {"HTTP": 7424, "ICMP": 2768, "HTTPS": 2081, "Other TCP": 1996, "SSH": 1269, "DNS": 896, "ARP": 130, "NTP": 12, "FTP": 12, "NetBIOS": 6, "DHCP": 4, "SMTP": 4, "DoT": 2, "Syslog": 2, "SNMP": 2, "IMAPS": 2, "IMAP": 2, "LDAP": 2, "POP3": 2, "POP3S": 2, "SMTPS": 2, "Telnet": 2, "LDAPS": 2, "SMB": 2}, "top_talkers": [{"host": "203.0.113.50", "bytes": 245000}, {"host": "192.168.10.23", "bytes": 152771}, {"host": "192.168.10.66", "bytes": 133642}, {"host": "192.168.10.10", "bytes": 120245}, {"host": "192.168.10.5", "bytes": 101040}, {"host": "13.107.42.14", "bytes": 84352}, {"host": "151.101.1.140", "bytes": 75543}, {"host": "142.250.4.100", "bytes": 74746}, {"host": "104.16.132.229", "bytes": 71012}, {"host": "192.168.10.1", "bytes": 69466}], "top_destinations": [{"host": "192.168.10.10", "bytes": 737280}, {"host": "192.168.10.23", "bytes": 279175}, {"host": "192.168.10.5", "bytes": 185023}, {"host": "192.168.10.66", "bytes": 100809}, {"host": "192.168.10.1", "bytes": 46133}, {"host": "13.107.42.14", "bytes": 38269}, {"host": "151.101.1.140", "bytes": 37772}, {"host": "104.16.132.229", "bytes": 36370}, {"host": "142.250.4.100", "bytes": 35652}, {"host": "140.82.112.4", "bytes": 35009}], "top_conversations": [{"a": "192.168.10.10", "b": "203.0.113.50", "bytes": 245000, "packets": 2500}, {"a": "192.168.10.10", "b": "192.168.10.66", "bytes": 223657, "packets": 3730}, {"a": "192.168.10.1", "b": "192.168.10.23", "bytes": 91341, "packets": 766}, {"a": "151.101.1.140", "b": "192.168.10.23", "bytes": 71665, "packets": 266}, {"a": "140.82.112.4", "b": "192.168.10.23", "bytes": 67294, "packets": 252}, {"a": "13.107.42.14", "b": "192.168.10.23", "bytes": 62693, "packets": 238}, {"a": "13.107.42.14", "b": "192.168.10.5", "bytes": 59928, "packets": 217}, {"a": "142.250.4.100", "b": "192.168.10.23", "bytes": 59673, "packets": 224}, {"a": "104.16.132.229", "b": "192.168.10.5", "bytes": 53809, "packets": 203}, {"a": "104.16.132.229", "b": "192.168.10.23", "bytes": 53573, "packets": 196}], "top_ports": [{"port": 80, "service": "HTTP", "packets": 7417}, {"port": 443, "service": "HTTPS", "packets": 2081}, {"port": 22, "service": "SSH", "packets": 1269}, {"port": 53, "service": "DNS", "packets": 896}, {"port": 123, "service": "NTP", "packets": 12}, {"port": 21, "service": "FTP", "packets": 10}, {"port": 8080, "service": "HTTP-alt", "packets": 7}, {"port": 830, "service": "830", "packets": 2}, {"port": 764, "service": "764", "packets": 2}, {"port": 896, "service": "896", "packets": 2}], "timeline": {"bucket_seconds": 3, "start": 1764806400, "packets": [29, 19, 45, 34, 27, 43, 33, 43, 57, 25, 34, 37, 48, 246, 80, 27, 18, 18, 43, 20, 804, 776, 575, 25, 43, 27, 34, 18, 50, 25, 33, 46, 31, 29, 47, 22, 81, 84, 101, 83, 96, 107, 117, 106, 108, 99, 110, 105, 102, 90, 252, 240, 245, 90, 85, 90, 66, 45, 29, 52, 33, 47, 60, 44, 71, 53, 60, 49, 51, 76, 44, 66, 51, 49, 40, 36, 27, 18, 34, 25, 2445, 2435, 1643, 32, 43, 18, 25, 1027, 1534, 25, 36, 19, 48, 66, 32, 50, 18, 18, 34, 50], "bytes": [6365, 3664, 9385, 6013, 5872, 8651, 6662, 7512, 9740, 4639, 5221, 8556, 7731, 17280, 7509, 6368, 3794, 4052, 8227, 4365, 51654, 45180, 36113, 4963, 8768, 6258, 6811, 3775, 9348, 4808, 6315, 9326, 6135, 6147, 9452, 4050, 10246, 8519, 9953, 7367, 10073, 10860, 13518, 10552, 10875, 10775, 12580, 11171, 10484, 8800, 25641, 23215, 24968, 8331, 8042, 8617, 8512, 8556, 4652, 9527, 6418, 10086, 9373, 8668, 13649, 10751, 11361, 8698, 10837, 13767, 8119, 11614, 10239, 9139, 9353, 7787, 6436, 3809, 7047, 4879, 138249, 136044, 95840, 5378, 8900, 4055, 4331, 103932, 153232, 4975, 6414, 3628, 7300, 11745, 5434, 9589, 3947, 4094, 6849, 10341]}}, "config": {"portscan": {"window": 60.0, "ports": 25, "hosts": 15, "ping_hosts": 15}, "flood": {"syn_pps": 200, "udp_pps": 1000, "icmp_pps": 200, "min_seconds": 2}, "bruteforce": {"window": 60.0, "attempts": 15, "http_attempts": 15, "services": [21, 22, 23, 110, 143, 445, 1433, 3306, 3389, 5432, 5900], "http_paths": ["login", "signin", "sign-in", "auth", "session", "wp-login", "admin", "account"]}, "arp": {"gratuitous_replies": 20}, "dns": {"unique_subdomains": 40, "min_length": 25, "min_entropy": 3.3}, "cleartext": {"enabled": true}}}</script>
+<script>
+(function(){
+  var root=document.documentElement;
+  try{var saved=localStorage.getItem('packetlens-theme');}catch(e){}
+  if(saved){root.dataset.theme=saved;}else if(window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches){root.dataset.theme='light';}
+  document.getElementById('theme').onclick=function(){
+    var next=root.dataset.theme==='light'?'dark':'light';root.dataset.theme=next;
+    try{localStorage.setItem('packetlens-theme',next);}catch(e){}
+  };
+  var filter='all',q=document.getElementById('q'),items=[].slice.call(document.querySelectorAll('.finding'));
+  function apply(){
+    var term=(q.value||'').trim().toLowerCase(),shown=0;
+    items.forEach(function(el){
+      var ok=(filter==='all'||el.dataset.sev===filter)&&(!term||el.dataset.search.indexOf(term)>=0);
+      el.hidden=!ok;if(ok)shown++;
+    });
+    document.getElementById('nomatch').hidden=shown>0||!items.length;
+  }
+  [].forEach.call(document.querySelectorAll('.chip'),function(chip){
+    chip.onclick=function(){
+      filter=chip.dataset.filter;
+      [].forEach.call(document.querySelectorAll('.chip'),function(c){c.classList.toggle('active',c===chip);});
+      apply();
+    };
+  });
+  q.oninput=apply;
+  var expand=document.getElementById('expand');
+  expand.onclick=function(){
+    var open=expand.textContent==='Expand all';
+    items.forEach(function(el){if(!el.hidden)el.open=open;});
+    expand.textContent=open?'Collapse all':'Expand all';
+  };
+  function openHash(){var el=location.hash&&document.getElementById(location.hash.slice(1));if(el&&el.tagName==='DETAILS'){el.open=true;}}
+  window.addEventListener('hashchange',openHash);openHash();
+  document.getElementById('export').onclick=function(){
+    var data=document.getElementById('report-data').textContent;
+    var blob=new Blob([data],{type:'application/json'});var a=document.createElement('a');
+    a.href=URL.createObjectURL(blob);a.download=(JSON.parse(data).capture.file||'report')+'.packetlens.json';
+    document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},0);
+  };
+})();
+</script>
+</body>
+</html>

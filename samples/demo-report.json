@@ -1,0 +1,860 @@
+{
+  "tool": {
+    "name": "PacketLens",
+    "version": "1.0.0"
+  },
+  "capture": {
+    "file": "demo.pcap",
+    "size_bytes": 1808890,
+    "sha256": "607952f878936f8df0ba4e48843e622ba6149292168178a9def58a5654d730a1",
+    "analyzed_at": "2026-12-04T01:44:36+00:00"
+  },
+  "analysis": {
+    "elapsed_seconds": 0.332,
+    "packets_per_second": 50128,
+    "rules": [
+      "PL-SCAN-PORT",
+      "PL-SCAN-SWEEP",
+      "PL-SCAN-PING",
+      "PL-DOS-SYN",
+      "PL-DOS-UDP",
+      "PL-DOS-ICMP",
+      "PL-BRUTE-SVC",
+      "PL-BRUTE-HTTP",
+      "PL-ARP-SPOOF",
+      "PL-DNS-TUNNEL",
+      "PL-CRED-CLEAR"
+    ]
+  },
+  "summary": {
+    "alerts": 12,
+    "by_severity": {
+      "critical": 2,
+      "high": 5,
+      "medium": 5,
+      "low": 0
+    }
+  },
+  "alerts": [
+    {
+      "rule": "PL-ARP-SPOOF",
+      "title": "ARP spoofing of 192.168.10.1 (man-in-the-middle)",
+      "severity": "critical",
+      "technique": {
+        "id": "T1557.002",
+        "name": "Adversary-in-the-Middle: ARP Cache Poisoning",
+        "tactic": "Credential Access",
+        "url": "https://attack.mitre.org/techniques/T1557/002/"
+      },
+      "src": "de:ad:be:ef:00:66",
+      "dst": "192.168.10.1",
+      "first_seen": 1764806490.0,
+      "last_seen": 1764806598.0,
+      "count": 55,
+      "description": "192.168.10.1 belonged to 00:1a:2b:3c:4d:01, then de:ad:be:ef:00:66 started answering for it with 98 unsolicited ARP replies. Hosts that accept the reply send their traffic for this address to the attacker. The same MAC also claims 192.168.10.23, so it sits between those hosts: a classic man-in-the-middle, as done by arpspoof, Ettercap or Bettercap.",
+      "recommendation": "Find the switch port that de:ad:be:ef:00:66 is on and isolate it. Enable Dynamic ARP Inspection and DHCP snooping on the switches, and treat traffic during this window as exposed.",
+      "evidence": {
+        "ip_address": "192.168.10.1",
+        "original_mac": "00:1a:2b:3c:4d:01",
+        "spoofing_mac": "de:ad:be:ef:00:66",
+        "spoofed_arp_packets": 55,
+        "unsolicited_replies_from_mac": 98,
+        "other_ips_claimed_by_mac": "192.168.10.23",
+        "reply_flood": "yes"
+      },
+      "duration": 108.0
+    },
+    {
+      "rule": "PL-ARP-SPOOF",
+      "title": "ARP spoofing of 192.168.10.23 (man-in-the-middle)",
+      "severity": "critical",
+      "technique": {
+        "id": "T1557.002",
+        "name": "Adversary-in-the-Middle: ARP Cache Poisoning",
+        "tactic": "Credential Access",
+        "url": "https://attack.mitre.org/techniques/T1557/002/"
+      },
+      "src": "de:ad:be:ef:00:66",
+      "dst": "192.168.10.23",
+      "first_seen": 1764806490.001,
+      "last_seen": 1764806598.001,
+      "count": 55,
+      "description": "192.168.10.23 belonged to 00:1a:2b:3c:4d:23, then de:ad:be:ef:00:66 started answering for it with 98 unsolicited ARP replies. Hosts that accept the reply send their traffic for this address to the attacker. The same MAC also claims 192.168.10.1, so it sits between those hosts: a classic man-in-the-middle, as done by arpspoof, Ettercap or Bettercap.",
+      "recommendation": "Find the switch port that de:ad:be:ef:00:66 is on and isolate it. Enable Dynamic ARP Inspection and DHCP snooping on the switches, and treat traffic during this window as exposed.",
+      "evidence": {
+        "ip_address": "192.168.10.23",
+        "original_mac": "00:1a:2b:3c:4d:23",
+        "spoofing_mac": "de:ad:be:ef:00:66",
+        "spoofed_arp_packets": 55,
+        "unsolicited_replies_from_mac": 98,
+        "other_ips_claimed_by_mac": "192.168.10.1",
+        "reply_flood": "yes"
+      },
+      "duration": 108.0
+    },
+    {
+      "rule": "PL-CRED-CLEAR",
+      "title": "Cleartext FTP credentials for 1 account",
+      "severity": "high",
+      "technique": {
+        "id": "T1040",
+        "name": "Network Sniffing",
+        "tactic": "Credential Access",
+        "url": "https://attack.mitre.org/techniques/T1040/"
+      },
+      "src": "192.168.10.23",
+      "dst": "192.168.10.10",
+      "first_seen": 1764806421.2,
+      "last_seen": 1764806421.2,
+      "count": 1,
+      "description": "192.168.10.23 sent a username and password to 192.168.10.10 over FTP without encryption, so anyone able to capture this traffic, as this capture did, can read them. The server accepted the login.",
+      "recommendation": "Rotate the exposed passwords. Replace the protocol with its encrypted version (SFTP or FTPS, IMAPS, POP3S, SMTP with STARTTLS, HTTPS) and disable the plaintext one.",
+      "evidence": {
+        "protocol": "FTP",
+        "credentials_seen": 1,
+        "accounts": 1,
+        "examples": "alice / S\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022 (11 chars)",
+        "login_succeeded": "yes (server replied 230)"
+      },
+      "duration": 0.0
+    },
+    {
+      "rule": "PL-SCAN-PORT",
+      "title": "TCP SYN (half-open) scan of 1,024 ports",
+      "severity": "high",
+      "technique": {
+        "id": "T1046",
+        "name": "Network Service Discovery",
+        "tactic": "Discovery",
+        "url": "https://attack.mitre.org/techniques/T1046/"
+      },
+      "src": "192.168.10.66",
+      "dst": "192.168.10.10",
+      "first_seen": 1764806460.0,
+      "last_seen": 1764806569.07,
+      "count": 1264,
+      "description": "192.168.10.66 probed 1,024 distinct ports on 192.168.10.10 and found 4 open. This is the footprint of a TCP SYN (half-open) scan, typically Nmap or masscan, mapping which services the host exposes.",
+      "recommendation": "Confirm whether this scan was authorised. If not, block the source at the perimeter, review the exposed services listed, and close any that do not need to be reachable.",
+      "evidence": {
+        "scan_type": "TCP SYN (half-open) scan",
+        "ports_probed": 1024,
+        "port_ranges": "1-1024",
+        "probes": 1264,
+        "peak_ports_in_window": 1024,
+        "rate_per_second": 11.6,
+        "open_ports_found": "21 (FTP), 22 (SSH), 80 (HTTP), 443 (HTTPS)"
+      },
+      "duration": 109.07
+    },
+    {
+      "rule": "PL-BRUTE-SVC",
+      "title": "SSH brute force: 181 login attempts",
+      "severity": "high",
+      "technique": {
+        "id": "T1110.001",
+        "name": "Brute Force: Password Guessing",
+        "tactic": "Credential Access",
+        "url": "https://attack.mitre.org/techniques/T1110/001/"
+      },
+      "src": "192.168.10.66",
+      "dst": "192.168.10.10",
+      "first_seen": 1764806466.952,
+      "last_seen": 1764806569.07,
+      "count": 181,
+      "description": "192.168.10.66 opened 181 new connections to SSH on 192.168.10.10 (106 per minute). Each connection to a login service is one password attempt, which is the pattern of Hydra, Medusa or an SSH botnet.",
+      "recommendation": "Check 192.168.10.10's SSH logs for a successful login from 192.168.10.66. Block the source, enforce key-based or multi-factor authentication, and add rate limiting such as fail2ban.",
+      "evidence": {
+        "service": "22/tcp (SSH)",
+        "connection_attempts": 181,
+        "attempts_per_minute": 106.3,
+        "peak_in_window": 180
+      },
+      "duration": 102.118
+    },
+    {
+      "rule": "PL-DNS-TUNNEL",
+      "title": "DNS tunneling to sync-cdn-telemetry.com",
+      "severity": "high",
+      "technique": {
+        "id": "T1071.004",
+        "name": "Application Layer Protocol: DNS",
+        "tactic": "Command and Control",
+        "url": "https://attack.mitre.org/techniques/T1071/004/"
+      },
+      "src": "192.168.10.23",
+      "dst": "sync-cdn-telemetry.com",
+      "first_seen": 1764806585.0,
+      "last_seen": 1764806622.25,
+      "count": 150,
+      "description": "192.168.10.23 sent 150 queries for 150 unique subdomains of sync-cdn-telemetry.com, averaging 52 characters of near-random text. Encoding data into query names lets malware talk to its server, or leak files, through DNS when other traffic is blocked (iodine, dnscat2, DNSExfiltrator).",
+      "recommendation": "Isolate 192.168.10.23 and investigate it for malware. Block sync-cdn-telemetry.com at the resolver, and only allow DNS to your own resolvers so clients cannot reach arbitrary name servers.",
+      "evidence": {
+        "domain": "sync-cdn-telemetry.com",
+        "queries": 150,
+        "unique_subdomains": 150,
+        "average_subdomain_length": 52.0,
+        "average_entropy_bits": 4.57,
+        "encoded_bytes_in_names": 7800,
+        "query_types": "TXT x150",
+        "resolvers": "192.168.10.1",
+        "example_query": "p5fxg2lhyzlwpjfxapgrbveogycbqxxeqjdo7nps.jhkbubdg.0000.sync-cdn-telemetry.com"
+      },
+      "duration": 37.25
+    },
+    {
+      "rule": "PL-DOS-SYN",
+      "title": "SYN flood against 192.168.10.10, peak 801 packets/s",
+      "severity": "high",
+      "technique": {
+        "id": "T1499.001",
+        "name": "Endpoint Denial of Service: OS Exhaustion Flood",
+        "tactic": "Impact",
+        "url": "https://attack.mitre.org/techniques/T1499/001/"
+      },
+      "src": "6,403 sources",
+      "dst": "192.168.10.10",
+      "first_seen": 1764806640.0,
+      "last_seen": 1764806648.0,
+      "count": 6403,
+      "description": "192.168.10.10 received 6,403 TCP SYN packets, opening half-open connections that exhaust the host's connection table. The rate stayed above 200/s for 8 seconds, from many sources at once, which suggests spoofed or distributed traffic.",
+      "recommendation": "Rate-limit or filter the traffic upstream, enable SYN cookies for SYN floods, and contact your provider's DDoS protection if the attack exceeds your link capacity.",
+      "evidence": {
+        "peak_packets_per_second": 801,
+        "average_packets_per_second": 800.4,
+        "packets": 6403,
+        "duration_seconds": 8,
+        "distinct_sources": "6,403",
+        "spoofed_sources_likely": "yes",
+        "top_sources": "192.168.10.66 (1,264), 192.168.10.23 (52), 192.168.10.5 (36)",
+        "target_port": "80 (HTTP)",
+        "syn_ack_replies": 332,
+        "handshake_completion": "5.2%"
+      },
+      "duration": 8.0
+    },
+    {
+      "rule": "PL-SCAN-PING",
+      "title": "Ping sweep across 254 hosts",
+      "severity": "medium",
+      "technique": {
+        "id": "T1018",
+        "name": "Remote System Discovery",
+        "tactic": "Discovery",
+        "url": "https://attack.mitre.org/techniques/T1018/"
+      },
+      "src": "192.168.10.66",
+      "dst": "254 hosts",
+      "first_seen": 1764806440.01,
+      "last_seen": 1764806442.54,
+      "count": 254,
+      "description": "192.168.10.66 sent ICMP echo requests to 254 hosts, mapping which addresses are alive. Host discovery usually comes right before port scanning.",
+      "recommendation": "Verify the source is an authorised scanner or monitoring system.",
+      "evidence": {
+        "hosts_pinged": 254,
+        "echo_requests": 254,
+        "sample_targets": "192.168.10.1, 192.168.10.10, 192.168.10.100, 192.168.10.101, 192.168.10.102, 192.168.10.103, 192.168.10.104, 192.168.10.105",
+        "peak_hosts_in_window": 254
+      },
+      "duration": 2.53
+    },
+    {
+      "rule": "PL-BRUTE-HTTP",
+      "title": "Web login brute force on /wp-login.php: 60 attempts",
+      "severity": "medium",
+      "technique": {
+        "id": "T1110.001",
+        "name": "Brute Force: Password Guessing",
+        "tactic": "Credential Access",
+        "url": "https://attack.mitre.org/techniques/T1110/001/"
+      },
+      "src": "192.168.10.66",
+      "dst": "192.168.10.10",
+      "first_seen": 1764806550.003,
+      "last_seen": 1764806558.853,
+      "count": 60,
+      "description": "192.168.10.66 submitted the login form at intranet.local/wp-login.php 60 times. Automated tools such as Hydra or Burp Intruder produce this pattern.",
+      "recommendation": "Add rate limiting and account lockout to the login endpoint, require MFA, serve it over HTTPS, and review the application log for any successful login from the source.",
+      "evidence": {
+        "login_url": "http://intranet.local/wp-login.php",
+        "post_requests": 60,
+        "peak_in_window": 60,
+        "usernames_tried": 1,
+        "top_usernames": "admin",
+        "responses": "200 x59, 302 x1"
+      },
+      "duration": 8.85
+    },
+    {
+      "rule": "PL-CRED-CLEAR",
+      "title": "Cleartext HTTP form credentials for 1 account",
+      "severity": "medium",
+      "technique": {
+        "id": "T1040",
+        "name": "Network Sniffing",
+        "tactic": "Credential Access",
+        "url": "https://attack.mitre.org/techniques/T1040/"
+      },
+      "src": "192.168.10.66",
+      "dst": "192.168.10.10",
+      "first_seen": 1764806550.003,
+      "last_seen": 1764806558.853,
+      "count": 60,
+      "description": "192.168.10.66 sent a username and password to 192.168.10.10 over HTTP form without encryption, so anyone able to capture this traffic, as this capture did, can read them.",
+      "recommendation": "Rotate the exposed passwords. Replace the protocol with its encrypted version (SFTP or FTPS, IMAPS, POP3S, SMTP with STARTTLS, HTTPS) and disable the plaintext one.",
+      "evidence": {
+        "protocol": "HTTP form",
+        "credentials_seen": 60,
+        "accounts": 1,
+        "examples": "admin / l\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022 (9 chars)"
+      },
+      "duration": 8.85
+    },
+    {
+      "rule": "PL-CRED-CLEAR",
+      "title": "Cleartext HTTP Basic auth credentials for 1 account",
+      "severity": "medium",
+      "technique": {
+        "id": "T1040",
+        "name": "Network Sniffing",
+        "tactic": "Credential Access",
+        "url": "https://attack.mitre.org/techniques/T1040/"
+      },
+      "src": "192.168.10.5",
+      "dst": "192.168.10.10",
+      "first_seen": 1764806565.003,
+      "last_seen": 1764806565.003,
+      "count": 1,
+      "description": "192.168.10.5 sent a username and password to 192.168.10.10 over HTTP Basic auth without encryption, so anyone able to capture this traffic, as this capture did, can read them.",
+      "recommendation": "Rotate the exposed passwords. Replace the protocol with its encrypted version (SFTP or FTPS, IMAPS, POP3S, SMTP with STARTTLS, HTTPS) and disable the plaintext one.",
+      "evidence": {
+        "protocol": "HTTP Basic auth",
+        "credentials_seen": 1,
+        "accounts": 1,
+        "examples": "svc_backup / B\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022 (11 chars)"
+      },
+      "duration": 0.0
+    },
+    {
+      "rule": "PL-DOS-ICMP",
+      "title": "ICMP flood against 192.168.10.10, peak 500 packets/s",
+      "severity": "medium",
+      "technique": {
+        "id": "T1498.001",
+        "name": "Network Denial of Service: Direct Network Flood",
+        "tactic": "Impact",
+        "url": "https://attack.mitre.org/techniques/T1498/001/"
+      },
+      "src": "203.0.113.50",
+      "dst": "192.168.10.10",
+      "first_seen": 1764806662.0,
+      "last_seen": 1764806667.0,
+      "count": 2500,
+      "description": "192.168.10.10 received 2,500 ICMP echo requests, saturating its bandwidth and CPU. The rate stayed above 200/s for 5 seconds, mostly from 203.0.113.50.",
+      "recommendation": "Rate-limit or filter the traffic upstream, enable SYN cookies for SYN floods, and contact your provider's DDoS protection if the attack exceeds your link capacity.",
+      "evidence": {
+        "peak_packets_per_second": 500,
+        "average_packets_per_second": 500.0,
+        "packets": 2500,
+        "duration_seconds": 5,
+        "distinct_sources": "2",
+        "spoofed_sources_likely": "no",
+        "top_sources": "203.0.113.50 (2,500), 192.168.10.66 (1)"
+      },
+      "duration": 5.0
+    }
+  ],
+  "stats": {
+    "packets": 16626,
+    "bytes": 1542850,
+    "hosts": 6661,
+    "first_seen": 1764806400.0,
+    "last_seen": 1764806699.099733,
+    "duration": 299.1,
+    "packets_per_second": 55.59,
+    "protocols": {
+      "HTTP": 7424,
+      "ICMP": 2768,
+      "HTTPS": 2081,
+      "Other TCP": 1996,
+      "SSH": 1269,
+      "DNS": 896,
+      "ARP": 130,
+      "NTP": 12,
+      "FTP": 12,
+      "NetBIOS": 6,
+      "DHCP": 4,
+      "SMTP": 4,
+      "DoT": 2,
+      "Syslog": 2,
+      "SNMP": 2,
+      "IMAPS": 2,
+      "IMAP": 2,
+      "LDAP": 2,
+      "POP3": 2,
+      "POP3S": 2,
+      "SMTPS": 2,
+      "Telnet": 2,
+      "LDAPS": 2,
+      "SMB": 2
+    },
+    "top_talkers": [
+      {
+        "host": "203.0.113.50",
+        "bytes": 245000
+      },
+      {
+        "host": "192.168.10.23",
+        "bytes": 152771
+      },
+      {
+        "host": "192.168.10.66",
+        "bytes": 133642
+      },
+      {
+        "host": "192.168.10.10",
+        "bytes": 120245
+      },
+      {
+        "host": "192.168.10.5",
+        "bytes": 101040
+      },
+      {
+        "host": "13.107.42.14",
+        "bytes": 84352
+      },
+      {
+        "host": "151.101.1.140",
+        "bytes": 75543
+      },
+      {
+        "host": "142.250.4.100",
+        "bytes": 74746
+      },
+      {
+        "host": "104.16.132.229",
+        "bytes": 71012
+      },
+      {
+        "host": "192.168.10.1",
+        "bytes": 69466
+      }
+    ],
+    "top_destinations": [
+      {
+        "host": "192.168.10.10",
+        "bytes": 737280
+      },
+      {
+        "host": "192.168.10.23",
+        "bytes": 279175
+      },
+      {
+        "host": "192.168.10.5",
+        "bytes": 185023
+      },
+      {
+        "host": "192.168.10.66",
+        "bytes": 100809
+      },
+      {
+        "host": "192.168.10.1",
+        "bytes": 46133
+      },
+      {
+        "host": "13.107.42.14",
+        "bytes": 38269
+      },
+      {
+        "host": "151.101.1.140",
+        "bytes": 37772
+      },
+      {
+        "host": "104.16.132.229",
+        "bytes": 36370
+      },
+      {
+        "host": "142.250.4.100",
+        "bytes": 35652
+      },
+      {
+        "host": "140.82.112.4",
+        "bytes": 35009
+      }
+    ],
+    "top_conversations": [
+      {
+        "a": "192.168.10.10",
+        "b": "203.0.113.50",
+        "bytes": 245000,
+        "packets": 2500
+      },
+      {
+        "a": "192.168.10.10",
+        "b": "192.168.10.66",
+        "bytes": 223657,
+        "packets": 3730
+      },
+      {
+        "a": "192.168.10.1",
+        "b": "192.168.10.23",
+        "bytes": 91341,
+        "packets": 766
+      },
+      {
+        "a": "151.101.1.140",
+        "b": "192.168.10.23",
+        "bytes": 71665,
+        "packets": 266
+      },
+      {
+        "a": "140.82.112.4",
+        "b": "192.168.10.23",
+        "bytes": 67294,
+        "packets": 252
+      },
+      {
+        "a": "13.107.42.14",
+        "b": "192.168.10.23",
+        "bytes": 62693,
+        "packets": 238
+      },
+      {
+        "a": "13.107.42.14",
+        "b": "192.168.10.5",
+        "bytes": 59928,
+        "packets": 217
+      },
+      {
+        "a": "142.250.4.100",
+        "b": "192.168.10.23",
+        "bytes": 59673,
+        "packets": 224
+      },
+      {
+        "a": "104.16.132.229",
+        "b": "192.168.10.5",
+        "bytes": 53809,
+        "packets": 203
+      },
+      {
+        "a": "104.16.132.229",
+        "b": "192.168.10.23",
+        "bytes": 53573,
+        "packets": 196
+      }
+    ],
+    "top_ports": [
+      {
+        "port": 80,
+        "service": "HTTP",
+        "packets": 7417
+      },
+      {
+        "port": 443,
+        "service": "HTTPS",
+        "packets": 2081
+      },
+      {
+        "port": 22,
+        "service": "SSH",
+        "packets": 1269
+      },
+      {
+        "port": 53,
+        "service": "DNS",
+        "packets": 896
+      },
+      {
+        "port": 123,
+        "service": "NTP",
+        "packets": 12
+      },
+      {
+        "port": 21,
+        "service": "FTP",
+        "packets": 10
+      },
+      {
+        "port": 8080,
+        "service": "HTTP-alt",
+        "packets": 7
+      },
+      {
+        "port": 830,
+        "service": "830",
+        "packets": 2
+      },
+      {
+        "port": 764,
+        "service": "764",
+        "packets": 2
+      },
+      {
+        "port": 896,
+        "service": "896",
+        "packets": 2
+      }
+    ],
+    "timeline": {
+      "bucket_seconds": 3,
+      "start": 1764806400,
+      "packets": [
+        29,
+        19,
+        45,
+        34,
+        27,
+        43,
+        33,
+        43,
+        57,
+        25,
+        34,
+        37,
+        48,
+        246,
+        80,
+        27,
+        18,
+        18,
+        43,
+        20,
+        804,
+        776,
+        575,
+        25,
+        43,
+        27,
+        34,
+        18,
+        50,
+        25,
+        33,
+        46,
+        31,
+        29,
+        47,
+        22,
+        81,
+        84,
+        101,
+        83,
+        96,
+        107,
+        117,
+        106,
+        108,
+        99,
+        110,
+        105,
+        102,
+        90,
+        252,
+        240,
+        245,
+        90,
+        85,
+        90,
+        66,
+        45,
+        29,
+        52,
+        33,
+        47,
+        60,
+        44,
+        71,
+        53,
+        60,
+        49,
+        51,
+        76,
+        44,
+        66,
+        51,
+        49,
+        40,
+        36,
+        27,
+        18,
+        34,
+        25,
+        2445,
+        2435,
+        1643,
+        32,
+        43,
+        18,
+        25,
+        1027,
+        1534,
+        25,
+        36,
+        19,
+        48,
+        66,
+        32,
+        50,
+        18,
+        18,
+        34,
+        50
+      ],
+      "bytes": [
+        6365,
+        3664,
+        9385,
+        6013,
+        5872,
+        8651,
+        6662,
+        7512,
+        9740,
+        4639,
+        5221,
+        8556,
+        7731,
+        17280,
+        7509,
+        6368,
+        3794,
+        4052,
+        8227,
+        4365,
+        51654,
+        45180,
+        36113,
+        4963,
+        8768,
+        6258,
+        6811,
+        3775,
+        9348,
+        4808,
+        6315,
+        9326,
+        6135,
+        6147,
+        9452,
+        4050,
+        10246,
+        8519,
+        9953,
+        7367,
+        10073,
+        10860,
+        13518,
+        10552,
+        10875,
+        10775,
+        12580,
+        11171,
+        10484,
+        8800,
+        25641,
+        23215,
+        24968,
+        8331,
+        8042,
+        8617,
+        8512,
+        8556,
+        4652,
+        9527,
+        6418,
+        10086,
+        9373,
+        8668,
+        13649,
+        10751,
+        11361,
+        8698,
+        10837,
+        13767,
+        8119,
+        11614,
+        10239,
+        9139,
+        9353,
+        7787,
+        6436,
+        3809,
+        7047,
+        4879,
+        138249,
+        136044,
+        95840,
+        5378,
+        8900,
+        4055,
+        4331,
+        103932,
+        153232,
+        4975,
+        6414,
+        3628,
+        7300,
+        11745,
+        5434,
+        9589,
+        3947,
+        4094,
+        6849,
+        10341
+      ]
+    }
+  },
+  "config": {
+    "portscan": {
+      "window": 60.0,
+      "ports": 25,
+      "hosts": 15,
+      "ping_hosts": 15
+    },
+    "flood": {
+      "syn_pps": 200,
+      "udp_pps": 1000,
+      "icmp_pps": 200,
+      "min_seconds": 2
+    },
+    "bruteforce": {
+      "window": 60.0,
+      "attempts": 15,
+      "http_attempts": 15,
+      "services": [
+        21,
+        22,
+        23,
+        110,
+        143,
+        445,
+        1433,
+        3306,
+        3389,
+        5432,
+        5900
+      ],
+      "http_paths": [
+        "login",
+        "signin",
+        "sign-in",
+        "auth",
+        "session",
+        "wp-login",
+        "admin",
+        "account"
+      ]
+    },
+    "arp": {
+      "gratuitous_replies": 20
+    },
+    "dns": {
+      "unique_subdomains": 40,
+      "min_length": 25,
+      "min_entropy": 3.3
+    },
+    "cleartext": {
+      "enabled": true
+    }
+  }
+}

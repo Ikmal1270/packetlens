@@ -1,0 +1,11 @@
+.git
+.github
+.venv
+venv
+tests
+samples
+docs
+scripts
+**/__pycache__
+*.pcap
+*.pcapng
