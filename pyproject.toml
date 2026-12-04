@@ -1,0 +1,78 @@
+[build-system]
+requires = ["hatchling>=1.21"]
+build-backend = "hatchling.build"
+
+[project]
+name = "packetlens"
+dynamic = ["version"]
+description = "Find attacks in packet captures: port scans, floods, brute force, ARP spoofing, DNS tunneling and cleartext credentials, mapped to MITRE ATT&CK, with an interactive HTML report."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.10"
+authors = [{ name = "Muhammad Nur Ikmal", email = "ikmalrosli2001@gmail.com" }]
+keywords = ["pcap", "network-security", "intrusion-detection", "threat-detection", "mitre-attack",
+            "network-forensics", "blue-team", "soc", "wireshark", "pcapng"]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Environment :: Console",
+    "Intended Audience :: Information Technology",
+    "Intended Audience :: System Administrators",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Topic :: Security",
+    "Topic :: System :: Networking :: Monitoring",
+    "Typing :: Typed",
+]
+dependencies = [
+    "dpkt>=1.9.8",
+    "rich>=13.0",
+    "tomli>=2.0; python_version < '3.11'",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "pytest-cov>=5", "ruff>=0.6", "scapy>=2.5"]
+
+[project.scripts]
+packetlens = "packetlens.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/Ikmal1270/packetlens"
+Issues = "https://github.com/Ikmal1270/packetlens/issues"
+Changelog = "https://github.com/Ikmal1270/packetlens/blob/main/CHANGELOG.md"
+
+[tool.hatch.version]
+path = "src/packetlens/__init__.py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/packetlens"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["tests"]
+addopts = "-ra --strict-markers"
+filterwarnings = ["ignore::DeprecationWarning:scapy.*"]
+
+[tool.coverage.run]
+source = ["packetlens"]
+branch = true
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = true
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF"]
+ignore = ["RUF001", "RUF002", "RUF003", "E731"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["packetlens", "pcapgen", "conftest"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["B", "SIM"]
+"src/packetlens/report/html.py" = ["E501"]  # HTML and CSS templates

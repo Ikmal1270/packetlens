@@ -1,0 +1,28 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.coverage
+coverage.xml
+htmlcov/
+.DS_Store
+.idea/
+.vscode/
+
+# reports you generate locally; the demo report in samples/ is kept
+*-report.html
+*-report.json
+!samples/demo-report.html
+!samples/demo-report.json
+
+# real captures can hold sensitive data: keep them out of the repository
+*.pcap
+*.pcapng
+*.pcap.gz
+!samples/*.pcap
