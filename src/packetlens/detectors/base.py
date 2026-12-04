@@ -21,6 +21,15 @@ class Rule:
     summary: str
 
 
+PACKET_CAP = 5000  # packets remembered per finding
+
+
+def keep(packets: list[int], no: int) -> None:
+    """Remember a packet number for a finding, up to PACKET_CAP."""
+    if no and len(packets) < PACKET_CAP:
+        packets.append(no)
+
+
 class Detector:
     """Base class. Detectors see every packet once, in order, then report."""
 

@@ -10,7 +10,7 @@ from urllib.parse import parse_qs
 from .. import mitre
 from ..models import ACK, SYN, Alert, Packet, Severity
 from ..stats import service_name
-from .base import Detector, Rule, SlidingCount
+from .base import Detector, Rule, SlidingCount, keep
 
 HTTP_PORTS = frozenset({80, 8000, 8008, 8080, 8888})
 USER_FIELDS = ("username", "user", "email", "login", "log", "uname", "usr")
@@ -29,6 +29,7 @@ class _Attempts:
     users: Counter[str] = field(default_factory=Counter)
     statuses: Counter[str] = field(default_factory=Counter)
     host: str = ""
+    packets: list[int] = field(default_factory=list)
 
 
 class BruteForceDetector(Detector):
@@ -58,12 +59,13 @@ class BruteForceDetector(Detector):
         self.svc: dict[tuple[str, str, int], _Attempts] = {}
         self.http: dict[tuple[str, str, int], _Attempts] = {}
 
-    def _track(self, table, key, ts: float, limit: int) -> _Attempts:
+    def _track(self, table, key, ts: float, limit: int, no: int = 0) -> _Attempts:
         entry = table.get(key)
         if entry is None:
             entry = table[key] = _Attempts(SlidingCount(self.window), ts, ts)
         entry.attempts += 1
         entry.last = ts
+        keep(entry.packets, no)
         in_window = entry.window.add(ts)
         entry.peak = max(entry.peak, in_window)
         if in_window >= limit:
@@ -74,7 +76,7 @@ class BruteForceDetector(Detector):
         if pkt.proto != "TCP":
             return
         if pkt.dport in self.services and pkt.tcp_flags & SYN and not pkt.tcp_flags & ACK:
-            self._track(self.svc, (pkt.src, pkt.dst, pkt.dport), pkt.ts, self.limit)
+            self._track(self.svc, (pkt.src, pkt.dst, pkt.dport), pkt.ts, self.limit, pkt.no)
             return
         if not pkt.payload:
             return
@@ -85,6 +87,7 @@ class BruteForceDetector(Detector):
             match = STATUS_RE.match(pkt.payload)
             if entry and match:
                 entry.statuses[match.group(1).decode()] += 1
+                keep(entry.packets, pkt.no)
 
     def _http_request(self, pkt: Packet) -> None:
         head, _, body = pkt.payload.partition(b"\r\n\r\n")
@@ -95,7 +98,7 @@ class BruteForceDetector(Detector):
             return
         if not any(word in path.lower() for word in self.http_paths):
             return
-        entry = self._track(self.http, (pkt.src, pkt.dst, pkt.dport), pkt.ts, self.http_limit)
+        entry = self._track(self.http, (pkt.src, pkt.dst, pkt.dport), pkt.ts, self.http_limit, pkt.no)
         entry.paths[path.split("?")[0]] += 1
         for line in lines[1:]:
             if line.lower().startswith(b"host:"):
@@ -143,6 +146,7 @@ class BruteForceDetector(Detector):
                         "attempts_per_minute": round(a.attempts / minutes, 1),
                         "peak_in_window": a.peak,
                     },
+                    packets=a.packets,
                 )
             )
 
@@ -184,6 +188,7 @@ class BruteForceDetector(Detector):
                         "HTTPS, and review the application log for any successful login from the source."
                     ),
                     evidence=evidence,
+                    packets=a.packets,
                 )
             )
         return alerts

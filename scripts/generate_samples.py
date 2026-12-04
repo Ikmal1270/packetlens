@@ -34,7 +34,7 @@ def main() -> None:
     SAMPLES.mkdir(exist_ok=True)
     demo = pcapgen.demo().write(SAMPLES / "demo.pcap")
     print(f"wrote {demo.relative_to(ROOT)}")
-    report = analyze(demo)
+    report = analyze(demo, max_packets=50_000)
     write_html(report, SAMPLES / "demo-report.html")
     write_json(report, SAMPLES / "demo-report.json")
     print(f"wrote samples/demo-report.html with {len(report.alerts)} findings")

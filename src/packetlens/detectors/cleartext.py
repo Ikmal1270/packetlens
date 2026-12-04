@@ -10,7 +10,7 @@ from urllib.parse import parse_qs
 
 from .. import mitre
 from ..models import Alert, Packet, Severity
-from .base import Detector, Rule
+from .base import Detector, Rule, keep
 
 HTTP_PORTS = frozenset({80, 8000, 8008, 8080, 8888})
 LINE_PROTOCOLS = {21: "FTP", 110: "POP3"}
@@ -35,6 +35,7 @@ class _Exposure:
     users: dict[str, str] = field(default_factory=dict)  # user -> masked password
     count: int = 0
     logged_in: bool = False
+    packets: list[int] = field(default_factory=list)
 
 
 class CleartextCredentialDetector(Detector):
@@ -53,6 +54,7 @@ class CleartextCredentialDetector(Detector):
         self.enabled = config["cleartext"]["enabled"]
         self.exposures: dict[tuple[str, str, str], _Exposure] = {}
         self.pending_user: dict[tuple[str, str, int], str] = {}
+        self.pending_no: dict[tuple[str, str, int], int] = {}
 
     def _record(self, pkt: Packet, protocol: str, user: str, password: str) -> None:
         key = (pkt.src, pkt.dst, protocol)
@@ -61,6 +63,7 @@ class CleartextCredentialDetector(Detector):
             e = self.exposures[key] = _Exposure(protocol, pkt.ts, pkt.ts)
         e.last = pkt.ts
         e.count += 1
+        keep(e.packets, pkt.no)
         e.users[user or "(no username)"] = mask(password)
 
     def observe(self, pkt: Packet) -> None:
@@ -72,6 +75,7 @@ class CleartextCredentialDetector(Detector):
             e = self.exposures.get((pkt.dst, pkt.src, LINE_PROTOCOLS[pkt.sport]))
             if e and data[:3] == b"230":
                 e.logged_in = True
+                keep(e.packets, pkt.no)
             return
 
         if pkt.dport in LINE_PROTOCOLS:
@@ -80,8 +84,11 @@ class CleartextCredentialDetector(Detector):
             conn = (pkt.src, pkt.dst, pkt.dport)
             if verb.upper() == "USER":
                 self.pending_user[conn] = arg.strip()
+                self.pending_no[conn] = pkt.no
             elif verb.upper() == "PASS":
                 self._record(pkt, LINE_PROTOCOLS[pkt.dport], self.pending_user.pop(conn, ""), arg.strip())
+                exposure = self.exposures[(pkt.src, pkt.dst, LINE_PROTOCOLS[pkt.dport])]
+                keep(exposure.packets, self.pending_no.pop(conn, 0))
             return
 
         if pkt.dport == 143:
@@ -150,6 +157,7 @@ class CleartextCredentialDetector(Detector):
                         "(SFTP or FTPS, IMAPS, POP3S, SMTP with STARTTLS, HTTPS) and disable the plaintext one."
                     ),
                     evidence=evidence,
+                    packets=sorted(e.packets),
                 )
             )
         return alerts

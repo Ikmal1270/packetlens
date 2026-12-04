@@ -8,7 +8,7 @@ from dataclasses import dataclass, field
 from .. import mitre
 from ..models import ACK, FIN, PSH, RST, SYN, URG, Alert, Packet, Severity
 from ..stats import service_name
-from .base import Detector, Rule, SlidingDistinct, compress_ports
+from .base import Detector, Rule, SlidingDistinct, compress_ports, keep
 
 # Ports ordinary clients reach on many hosts at once, ignored for sweeps.
 CLIENT_PORTS = frozenset({53, 80, 123, 443, 853, 5353, 1900, 3478})
@@ -51,6 +51,7 @@ class _Scan:
     kinds: Counter[str] = field(default_factory=Counter)
     confirmed: bool = False
     peak: int = 0
+    packets: list[int] = field(default_factory=list)
 
 
 class PortScanDetector(Detector):
@@ -96,6 +97,7 @@ class PortScanDetector(Detector):
             entry = self.vertical.get((pkt.dst, pkt.src))
             if entry:
                 entry[1].open_ports.add(pkt.sport)
+                keep(entry[1].packets, pkt.no)
             return
 
         kind = probe_kind(pkt)
@@ -113,6 +115,7 @@ class PortScanDetector(Detector):
         scan.last, scan.probes = pkt.ts, scan.probes + 1
         scan.ports.add(pkt.dport)
         scan.kinds[kind] += 1
+        keep(scan.packets, pkt.no)
         scan.peak = max(scan.peak, distinct)
         if distinct >= self.port_limit:
             scan.confirmed = True
@@ -126,6 +129,7 @@ class PortScanDetector(Detector):
             hits = swin.add(pkt.ts, pkt.dst)
             sweep.last, sweep.probes = pkt.ts, sweep.probes + 1
             sweep.kinds[kind] += 1
+            keep(sweep.packets, pkt.no)
             targets.add(pkt.dst)
             sweep.peak = max(sweep.peak, hits)
             if hits >= self.host_limit:
@@ -138,6 +142,7 @@ class PortScanDetector(Detector):
         window, sweep, targets = entry
         hits = window.add(pkt.ts, pkt.dst)
         sweep.last, sweep.probes = pkt.ts, sweep.probes + 1
+        keep(sweep.packets, pkt.no)
         targets.add(pkt.dst)
         sweep.peak = max(sweep.peak, hits)
         if hits >= self.ping_limit:
@@ -188,6 +193,7 @@ class PortScanDetector(Detector):
                         "review the exposed services listed, and close any that do not need to be reachable."
                     ),
                     evidence=evidence,
+                    packets=scan.packets,
                 )
             )
 
@@ -223,6 +229,7 @@ class PortScanDetector(Detector):
                         "peak_hosts_in_window": sweep.peak,
                         "also_port_scanning": "yes" if src in scanners_with_port_scans else "no",
                     },
+                    packets=sweep.packets,
                 )
             )
 
@@ -252,6 +259,7 @@ class PortScanDetector(Detector):
                         "sample_targets": ", ".join(sorted(targets)[:8]),
                         "peak_hosts_in_window": sweep.peak,
                     },
+                    packets=sweep.packets,
                 )
             )
         return alerts

@@ -9,7 +9,7 @@ import dpkt
 
 from .. import mitre
 from ..models import Alert, Packet, Severity
-from .base import Detector, Rule, entropy
+from .base import Detector, Rule, entropy, keep
 
 QTYPES = {1: "A", 2: "NS", 5: "CNAME", 10: "NULL", 15: "MX", 16: "TXT", 28: "AAAA", 255: "ANY"}
 SECOND_LEVEL = {"co", "com", "net", "org", "gov", "edu", "ac", "my", "gob", "or", "ne"}
@@ -34,6 +34,7 @@ class _Domain:
     qtypes: Counter[str] = field(default_factory=Counter)
     resolvers: set[str] = field(default_factory=set)
     example: str = ""
+    packets: list[int] = field(default_factory=list)
 
 
 class DnsTunnelDetector(Detector):
@@ -71,6 +72,7 @@ class DnsTunnelDetector(Detector):
                 d = self.domains[key] = _Domain(pkt.ts, pkt.ts, example=question.name)
             d.last = pkt.ts
             d.queries += 1
+            keep(d.packets, pkt.no)
             d.qtypes[QTYPES.get(question.type, str(question.type))] += 1
             d.resolvers.add(pkt.dst)
             if sub not in d.subdomains and len(d.subdomains) < SUBDOMAIN_CAP:
@@ -125,6 +127,7 @@ class DnsTunnelDetector(Detector):
                         "resolvers": ", ".join(sorted(d.resolvers)[:3]),
                         "example_query": d.example[:120],
                     },
+                    packets=d.packets,
                 )
             )
         return alerts

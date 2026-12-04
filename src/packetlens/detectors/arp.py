@@ -3,11 +3,11 @@
 from __future__ import annotations
 
 from collections import Counter, defaultdict
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 from .. import mitre
 from ..models import Alert, Packet, Severity
-from .base import Detector, Rule
+from .base import Detector, Rule, keep
 
 ARP_REQUEST, ARP_REPLY = 1, 2
 SOLICIT_WINDOW = 5.0
@@ -19,6 +19,7 @@ class _Claim:
     first: float
     last: float
     packets: int = 0
+    numbers: list[int] = field(default_factory=list)
 
 
 class ArpSpoofDetector(Detector):
@@ -57,6 +58,7 @@ class ArpSpoofDetector(Detector):
             self.order[ip].append(mac)
         claim.last = pkt.ts
         claim.packets += 1
+        keep(claim.numbers, pkt.no)
 
     def finish(self) -> list[Alert]:
         alerts = []
@@ -112,6 +114,7 @@ class ArpSpoofDetector(Detector):
                             "and DHCP snooping on the switches, and treat traffic during this window as exposed."
                         ),
                         evidence=evidence,
+                        packets=claim.numbers,
                     )
                 )
         return alerts

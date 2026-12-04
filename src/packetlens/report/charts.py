@@ -121,7 +121,7 @@ def timeline(tl: dict, alerts: list[Alert], start_ts: float | None) -> str:
 
 
 def _anchor(alert: Alert) -> str:
-    return f"f-{alert.rule.lower()}-{int(alert.first_seen * 1000)}"
+    return alert.anchor
 
 
 anchor = _anchor

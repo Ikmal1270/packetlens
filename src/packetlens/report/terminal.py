@@ -115,6 +115,21 @@ def render(report: Report, console: Console, verbose: bool = False) -> None:
                     )
                 )
 
+    ex = report.artifacts
+    if ex:
+        parts = [
+            (ex.get("host_count", 0), "hosts"),
+            (len(ex.get("domains", [])), "domains"),
+            (len(ex.get("http_requests", [])), "web requests"),
+            (len(ex.get("tls_servers", [])), "encrypted sites"),
+        ]
+        line = Text("Extracted  ", style="dim")
+        for i, (n, what) in enumerate(parts):
+            line.append(f"{n:,}", style="bold")
+            line.append(f" {what}" + ("  ·  " if i < len(parts) - 1 else ""))
+        console.print(line)
+        console.print()
+
     talkers = Table(
         title="Top talkers",
         title_justify="left",

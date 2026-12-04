@@ -22,7 +22,8 @@ PCAPNG_MAGIC = b"\x0a\x0d\x0d\x0a"
 GZIP_MAGIC = b"\x1f\x8b"
 
 # Ports whose payloads the detectors read. Everything else is dropped early.
-PAYLOAD_PORTS = frozenset({21, 23, 25, 53, 80, 110, 143, 587, 8000, 8008, 8080, 8888})
+PAYLOAD_PORTS = frozenset({21, 23, 25, 53, 67, 68, 80, 110, 143, 587, 8000, 8008, 8080, 8888})
+TLS_PORTS = frozenset({443, 853, 993, 995, 8443})  # only TLS handshakes are kept, for the server name
 PAYLOAD_LIMIT = 2048
 
 
@@ -31,7 +32,7 @@ class CaptureError(Exception):
 
 
 def _mac(raw: bytes) -> str:
-    return ":".join(f"{b:02x}" for b in raw)
+    return raw.hex(":")
 
 
 def _ip(raw: bytes) -> str:
@@ -95,8 +96,8 @@ def _network_layer(datalink: int, buf: bytes):
     raise CaptureError(f"unsupported link type {datalink}")
 
 
-def _decode(ts: float, buf: bytes, datalink: int) -> Packet:
-    pkt = Packet(ts=ts, length=len(buf), proto="OTHER")
+def _decode(ts: float, buf: bytes, datalink: int, no: int = 0) -> Packet:
+    pkt = Packet(ts=ts, length=len(buf), proto="OTHER", no=no)
     try:
         pkt.src_mac, pkt.dst_mac, l3 = _network_layer(datalink, buf)
     except (dpkt.dpkt.UnpackError, IndexError, struct.error):
@@ -123,6 +124,7 @@ def _decode(ts: float, buf: bytes, datalink: int) -> Packet:
         pkt.src, pkt.dst = _ip(l3.src), _ip(l3.dst)
     except (ValueError, OSError):
         return pkt
+    pkt.ttl = l3.ttl if isinstance(l3, dpkt.ip.IP) else l3.hlim
     l4 = l3.data
 
     if isinstance(l4, dpkt.tcp.TCP):
@@ -142,19 +144,29 @@ def _decode(ts: float, buf: bytes, datalink: int) -> Packet:
     else:
         return pkt
 
-    if payload and (pkt.sport in PAYLOAD_PORTS or pkt.dport in PAYLOAD_PORTS):
+    if payload and (
+        pkt.sport in PAYLOAD_PORTS
+        or pkt.dport in PAYLOAD_PORTS
+        or (payload[:1] == b"\x16" and (pkt.dport in TLS_PORTS or pkt.sport in TLS_PORTS))
+    ):
         pkt.payload = bytes(payload[:PAYLOAD_LIMIT])
     return pkt
 
 
-def read_packets(path: str | Path) -> Iterator[Packet]:
-    """Yield every packet in a pcap, pcapng or gzipped capture, in file order."""
+def read_frames(path: str | Path) -> Iterator[tuple[int, float, bytes, int]]:
+    """Yield (number, timestamp, raw bytes, link type) for every frame, in file order."""
     path = Path(path)
     with _open(path) as fh:
         reader = _reader(fh)
         datalink = reader.datalink()
         try:
-            for ts, buf in reader:
-                yield _decode(float(ts), bytes(buf), datalink)
+            for no, (ts, buf) in enumerate(reader, start=1):
+                yield no, float(ts), bytes(buf), datalink
         except dpkt.dpkt.NeedData:
             return  # a truncated final record: keep what was read
+
+
+def read_packets(path: str | Path) -> Iterator[Packet]:
+    """Yield every packet in a pcap, pcapng or gzipped capture, in file order."""
+    for no, ts, buf, datalink in read_frames(path):
+        yield _decode(ts, buf, datalink, no)

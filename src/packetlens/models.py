@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import zlib
 from dataclasses import asdict, dataclass, field
 from enum import IntEnum
 from typing import Any
@@ -55,6 +56,8 @@ class Packet:
     ts: float
     length: int
     proto: str  # TCP, UDP, ICMP, ICMPv6, ARP or OTHER
+    no: int = 0  # 1-based position in the capture, as Wireshark numbers packets
+    ttl: int = 0  # IPv4 TTL or IPv6 hop limit
     src: str = ""
     dst: str = ""
     sport: int = 0
@@ -91,14 +94,23 @@ class Alert:
     description: str
     recommendation: str
     evidence: dict[str, Any] = field(default_factory=dict)
+    packets: list[int] = field(default_factory=list)  # numbers of the packets behind the finding
 
     @property
     def duration(self) -> float:
         return max(0.0, self.last_seen - self.first_seen)
+
+    @property
+    def anchor(self) -> str:
+        """A stable id for linking to this finding in the HTML report."""
+        tag = zlib.crc32(f"{self.src}>{self.dst}".encode()) & 0xFFFF
+        return f"f-{self.rule.lower()}-{int(self.first_seen * 1000)}-{tag:04x}"
 
     def to_dict(self) -> dict[str, Any]:
         data = asdict(self)
         data["severity"] = self.severity.label
         data["technique"] = {**asdict(self.technique), "url": self.technique.url}
         data["duration"] = round(self.duration, 3)
+        data["packets"] = sorted(self.packets)
+        data["anchor"] = self.anchor
         return data

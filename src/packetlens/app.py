@@ -82,7 +82,7 @@ def run(capture: Path | None = None, console: Console | None = None, open_browse
                 )
                 return 2
         with console.status(f"Analysing {capture.name}…", spinner="dots"):
-            report = analyze(capture)
+            report = analyze(capture, max_packets=50_000)
         terminal.render(report, console)
         out = write_html(report, report_path(capture))
         console.print(f"[dim]HTML report  →[/] {out}")

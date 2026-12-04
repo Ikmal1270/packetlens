@@ -7,7 +7,7 @@ from collections import Counter, defaultdict
 from .. import mitre
 from ..models import ACK, SYN, Alert, Packet, Severity
 from ..stats import service_name
-from .base import Detector, Rule
+from .base import PACKET_CAP, Detector, Rule
 
 KINDS = {
     "syn": ("PL-DOS-SYN", "SYN flood", mitre.OS_EXHAUSTION_FLOOD, "syn_pps"),
@@ -15,6 +15,7 @@ KINDS = {
     "icmp": ("PL-DOS-ICMP", "ICMP flood", mitre.DIRECT_NETWORK_FLOOD, "icmp_pps"),
 }
 SOURCE_CAP = 50_000  # distinct sources remembered per target
+PER_SECOND_SAMPLE = 60  # packet numbers remembered per target per second
 
 
 class FloodDetector(Detector):
@@ -32,6 +33,7 @@ class FloodDetector(Detector):
         self.ports: dict[tuple[str, str], Counter[int]] = defaultdict(Counter)
         self.bytes: dict[tuple[str, str], int] = defaultdict(int)
         self.synacks: Counter[str] = Counter()
+        self.samples: dict[tuple[str, str], dict[int, list[int]]] = defaultdict(lambda: defaultdict(list))
 
     def observe(self, pkt: Packet) -> None:
         if pkt.proto == "TCP":
@@ -49,6 +51,9 @@ class FloodDetector(Detector):
             return
         key = (pkt.dst, kind)
         self.per_second[key][int(pkt.ts)] += 1
+        sample = self.samples[key][int(pkt.ts)]
+        if len(sample) < PER_SECOND_SAMPLE:
+            sample.append(pkt.no)
         self.bytes[key] += pkt.length
         sources = self.sources[key]
         if pkt.src in sources or len(sources) < SOURCE_CAP:
@@ -132,6 +137,7 @@ class FloodDetector(Detector):
                             "contact your provider's DDoS protection if the attack exceeds your link capacity."
                         ),
                         evidence=evidence,
+                        packets=[n for s in span for n in self.samples[(dst, kind)].get(s, [])][:PACKET_CAP],
                     )
                 )
         return alerts

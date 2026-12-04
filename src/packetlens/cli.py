@@ -9,7 +9,7 @@ from pathlib import Path
 from rich.console import Console
 from rich.table import Table
 
-from . import __version__, app
+from . import __version__, app, packets_cli
 from .config import DEFAULTS, load_config
 from .detectors import RULES
 from .engine import analyze
@@ -25,6 +25,7 @@ EXAMPLES = """examples:
   packetlens analyze capture.pcapng --html report.html --json report.json
   packetlens analyze capture.pcap --min-severity high --fail-on critical
   packetlens analyze capture.pcap --config thresholds.toml --disable PL-SCAN-PING
+  packetlens packets capture.pcap --proto DNS          translate packets into plain English
   packetlens rules
 """
 
@@ -72,10 +73,19 @@ def build_parser() -> argparse.ArgumentParser:
         metavar="LEVEL",
         help="exit with status 1 if a finding is at or above this severity (for CI)",
     )
+    run.add_argument(
+        "--max-packets",
+        type=int,
+        default=50_000,
+        metavar="N",
+        help="packets to decode for the HTML packet explorer, plus every packet behind a finding "
+        "(default 50000, 0 to leave the explorer out)",
+    )
     run.add_argument("-v", "--verbose", action="store_true", help="show evidence for every finding")
     run.add_argument("-q", "--quiet", action="store_true", help="print nothing to the terminal")
     run.add_argument("--no-color", action="store_true", help="disable colours")
 
+    packets_cli.add_parser(sub)
     sub.add_parser("rules", help="list every detection rule")
     sub.add_parser("config", help="print the default thresholds as TOML, to copy and edit")
     return parser
@@ -120,7 +130,7 @@ def _safe_streams() -> None:
             stream.reconfigure(errors="replace")
 
 
-COMMANDS = {"analyze", "rules", "config"}
+COMMANDS = {"analyze", "packets", "rules", "config"}
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -139,6 +149,8 @@ def main(argv: list[str] | None = None) -> int:
         parser.print_help()
         return EXIT_ERROR
 
+    if args.command == "packets":
+        return packets_cli.run(args)
     if args.command == "rules":
         _print_rules(Console())
         return EXIT_OK
@@ -151,12 +163,14 @@ def main(argv: list[str] | None = None) -> int:
     try:
         config = load_config(args.config)
         with console.status(f"Analysing {args.capture.name}…", spinner="dots"):
-            report = analyze(args.capture, config, disabled=set(args.disable))
+            report = analyze(
+                args.capture, config, disabled=set(args.disable), max_packets=args.max_packets if args.html else 0
+            )
     except (CaptureError, ValueError, OSError) as exc:
         err.print(f"[bold red]error:[/] {exc}", soft_wrap=True)
         return EXIT_ERROR
 
-    report.alerts = [a for a in report.alerts if a.severity >= args.min_severity]
+    report.keep_severity(args.min_severity)
     terminal.render(report, console, verbose=args.verbose)
 
     if args.json == "-":

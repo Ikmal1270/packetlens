@@ -9,10 +9,13 @@ from __future__ import annotations
 
 import base64
 import random
+import struct
 from pathlib import Path
 
 from scapy.all import (
     ARP,
+    BOOTP,
+    DHCP,
     DNS,
     DNSQR,
     DNSRR,
@@ -35,6 +38,51 @@ VICTIM, VICTIM_MAC = "192.168.10.23", "00:1a:2b:3c:4d:23"
 ATTACKER, ATTACKER_MAC = "192.168.10.66", "de:ad:be:ef:00:66"
 OUTSIDE = ["142.250.4.100", "140.82.112.4", "151.101.1.140", "104.16.132.229", "13.107.42.14"]
 MACS = {GATEWAY: GATEWAY_MAC, SERVER: SERVER_MAC, ADMIN: ADMIN_MAC, VICTIM: VICTIM_MAC, ATTACKER: ATTACKER_MAC}
+SITES = {
+    "www.google.com": "142.250.4.100",
+    "www.youtube.com": "142.250.4.100",
+    "api.github.com": "140.82.112.4",
+    "cdn.jsdelivr.net": "151.101.1.140",
+    "fonts.gstatic.com": "151.101.1.140",
+    "www.uitm.edu.my": "104.16.132.229",
+    "outlook.office.com": "13.107.42.14",
+    "teams.microsoft.com": "13.107.42.14",
+}
+# TTLs as captured: Windows starts at 128, Linux at 64, routers at 255; internet hosts arrive after some hops.
+TTLS = {VICTIM: 128, ADMIN: 64, SERVER: 64, GATEWAY: 255, ATTACKER: 64}
+AGENTS = {
+    VICTIM: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131.0 Safari/537.36",
+    ADMIN: "Mozilla/5.0 (X11; Ubuntu; Linux x86_64; rv:133.0) Gecko/20100101 Firefox/133.0",
+}
+
+
+def ttl_of(host: str) -> int:
+    return TTLS.get(host, 52)
+
+
+def client_hello(sni: str) -> bytes:
+    """A minimal TLS 1.3 ClientHello carrying a server name and ALPN, as a browser sends."""
+    name = sni.encode()
+    sni_ext = struct.pack("!HH", 0, len(name) + 5) + struct.pack("!HBH", len(name) + 3, 0, len(name)) + name
+    alpn = b"\x02h2\x08http/1.1"
+    alpn_ext = struct.pack("!HHH", 16, len(alpn) + 2, len(alpn)) + alpn
+    versions = struct.pack("!HHB", 43, 3, 2) + b"\x03\x04"
+    exts = sni_ext + alpn_ext + versions
+    body = b"\x03\x03" + bytes(32) + b"\x20" + bytes(32) + struct.pack("!H", 4) + b"\x13\x01\x13\x02\x01\x00"
+    body += struct.pack("!H", len(exts)) + exts
+    handshake = b"\x01" + struct.pack("!I", len(body))[1:] + body
+    return b"\x16\x03\x01" + struct.pack("!H", len(handshake)) + handshake
+
+
+def server_hello() -> bytes:
+    exts = struct.pack("!HHH", 43, 2, 0x0304)
+    body = b"\x03\x03" + bytes(32) + b"\x20" + bytes(32) + b"\x13\x01\x00" + struct.pack("!H", len(exts)) + exts
+    handshake = b"\x02" + struct.pack("!I", len(body))[1:] + body
+    return b"\x16\x03\x03" + struct.pack("!H", len(handshake)) + handshake
+
+
+def app_data(rng: random.Random, n: int) -> bytes:
+    return b"\x17\x03\x03" + struct.pack("!H", n) + bytes(rng.randbytes(n))
 
 
 class Capture:
@@ -55,10 +103,8 @@ class Capture:
     def tcp_session(self, ts, client, server, dport, request=b"", response=b"", sport=None, close=True):
         """A full TCP conversation: handshake, one request and response, and a FIN."""
         sport = sport or self.rng.randint(40000, 65000)
-        c2s, s2c = (
-            self.eth(client, server) / IP(src=client, dst=server),
-            self.eth(server, client) / IP(src=server, dst=client),
-        )
+        c2s = self.eth(client, server) / IP(src=client, dst=server, ttl=ttl_of(client))
+        s2c = self.eth(server, client) / IP(src=server, dst=client, ttl=ttl_of(server))
         seq, ack = self.rng.randint(1, 2**31), self.rng.randint(1, 2**31)
         self.add(ts, c2s / TCP(sport=sport, dport=dport, flags="S", seq=seq))
         self.add(ts + 0.001, s2c / TCP(sport=dport, dport=sport, flags="SA", seq=ack, ack=seq + 1))
@@ -80,15 +126,53 @@ class Capture:
             self.add(t + 0.001, s2c / TCP(sport=dport, dport=sport, flags="FA"))
         return t
 
+    def tls_session(self, ts, client, server, sni):
+        """A TLS 1.3 session: handshake, a few encrypted records, close."""
+        sport = self.rng.randint(40000, 65000)
+        c2s = self.eth(client, server) / IP(src=client, dst=server, ttl=ttl_of(client))
+        s2c = self.eth(server, client) / IP(src=server, dst=client, ttl=ttl_of(server))
+        self.add(ts, c2s / TCP(sport=sport, dport=443, flags="S"))
+        self.add(ts + 0.02, s2c / TCP(sport=443, dport=sport, flags="SA"))
+        self.add(ts + 0.021, c2s / TCP(sport=sport, dport=443, flags="A"))
+        self.add(ts + 0.022, c2s / TCP(sport=sport, dport=443, flags="PA") / Raw(client_hello(sni)))
+        self.add(ts + 0.045, s2c / TCP(sport=443, dport=sport, flags="PA") / Raw(server_hello()))
+        t = ts + 0.05
+        for _ in range(self.rng.randint(2, 5)):
+            up = app_data(self.rng, self.rng.randint(80, 500))
+            down = app_data(self.rng, self.rng.randint(400, 1300))
+            self.add(t, c2s / TCP(sport=sport, dport=443, flags="PA") / Raw(up))
+            self.add(t + 0.03, s2c / TCP(sport=443, dport=sport, flags="PA") / Raw(down))
+            t += 0.05
+        self.add(t, c2s / TCP(sport=sport, dport=443, flags="FA"))
+        self.add(t + 0.02, s2c / TCP(sport=443, dport=sport, flags="FA"))
+        return t
+
+    def dhcp(self, ts, mac, hostname, ip):
+        """The four DHCP messages a computer sends when it joins the network."""
+        xid = self.rng.randint(1, 2**31)
+        raw = bytes.fromhex(mac.replace(":", ""))
+        out = (
+            Ether(src=mac, dst="ff:ff:ff:ff:ff:ff") / IP(src="0.0.0.0", dst="255.255.255.255") / UDP(sport=68, dport=67)
+        )
+        back = Ether(src=GATEWAY_MAC, dst=mac) / IP(src=GATEWAY, dst=ip, ttl=255) / UDP(sport=67, dport=68)
+        ask = [("message-type", "discover"), ("hostname", hostname), "end"]
+        request = [("message-type", "request"), ("requested_addr", ip), ("hostname", hostname), "end"]
+        self.add(ts, out / BOOTP(chaddr=raw, xid=xid) / DHCP(options=ask))
+        offer = [("message-type", "offer"), ("server_id", GATEWAY), "end"]
+        self.add(ts + 0.01, back / BOOTP(op=2, yiaddr=ip, chaddr=raw, xid=xid) / DHCP(options=offer))
+        self.add(ts + 0.02, out / BOOTP(chaddr=raw, xid=xid) / DHCP(options=request))
+        ack = [("message-type", "ack"), ("server_id", GATEWAY), "end"]
+        self.add(ts + 0.03, back / BOOTP(op=2, yiaddr=ip, chaddr=raw, xid=xid) / DHCP(options=ack))
+
     def dns(self, ts, client, name, answer="93.184.216.34", qtype="A"):
         q = (
             self.eth(client, GATEWAY)
-            / IP(src=client, dst=GATEWAY)
+            / IP(src=client, dst=GATEWAY, ttl=ttl_of(client))
             / UDP(sport=self.rng.randint(30000, 60000), dport=53)
         )
         qid = self.rng.randint(1, 65535)
         self.add(ts, q / DNS(id=qid, rd=1, qd=DNSQR(qname=name, qtype=qtype)))
-        r = self.eth(GATEWAY, client) / IP(src=GATEWAY, dst=client) / UDP(sport=53, dport=q[UDP].sport)
+        r = self.eth(GATEWAY, client) / IP(src=GATEWAY, dst=client, ttl=255) / UDP(sport=53, dport=q[UDP].sport)
         rr = DNSRR(rrname=name, type=qtype, rdata=answer if qtype == "A" else "ok", ttl=60)
         self.add(ts + 0.012, r / DNS(id=qid, qr=1, rd=1, ra=1, qd=DNSQR(qname=name, qtype=qtype), an=rr))
 
@@ -103,38 +187,27 @@ class Capture:
 def baseline(cap: Capture, start: float = 0, seconds: float = 300) -> None:
     """Ordinary office traffic: web browsing, DNS, an intranet site, an admin SSH session, ARP and NTP."""
     rng = cap.rng
-    sites = [
-        "www.google.com",
-        "api.github.com",
-        "fonts.gstatic.com",
-        "outlook.office.com",
-        "www.uitm.edu.my",
-        "cdn.jsdelivr.net",
-        "www.youtube.com",
-        "teams.microsoft.com",
-    ]
-    t = start
+    if start == 0:
+        cap.dhcp(0.2, VICTIM_MAC, "OFFICE-LAPTOP-23", VICTIM)
+        cap.dhcp(0.6, ADMIN_MAC, "it-admin-ubuntu", ADMIN)
+    pages = ["/intranet/news", "/intranet/leave-form", "/intranet/staff-directory", "/intranet/payslip"]
+    t = start + 1
     while t < start + seconds:
         client = rng.choice([VICTIM, ADMIN])
-        site = rng.choice(sites)
-        ip = rng.choice(OUTSIDE)
-        cap.dns(t, client, site, ip)
-        end = cap.tcp_session(
-            t + 0.03,
-            client,
-            ip,
-            443,
-            request=bytes(rng.randbytes(rng.randint(200, 600))),
-            response=bytes(rng.randbytes(rng.randint(800, 1400))),
-        )
+        site = rng.choice(list(SITES))
+        cap.dns(t, client, site, SITES[site])
+        end = cap.tls_session(t + 0.03, client, SITES[site], site)
         if rng.random() < 0.3:
+            request = (
+                f"GET {rng.choice(pages)} HTTP/1.1\r\nHost: intranet.local\r\nUser-Agent: {AGENTS[client]}\r\n\r\n"
+            )
             cap.tcp_session(
                 end + 0.1,
                 client,
                 SERVER,
                 80,
-                request=b"GET /intranet/news HTTP/1.1\r\nHost: intranet.local\r\n\r\n",
-                response=b"HTTP/1.1 200 OK\r\nContent-Type: text/html\r\n\r\n<html>news</html>",
+                request=request.encode(),
+                response=b"HTTP/1.1 200 OK\r\nServer: nginx/1.24.0\r\nContent-Type: text/html\r\n\r\n<html>ok</html>",
             )
         t += rng.uniform(0.4, 1.6)
     # an administrator's legitimate SSH session
@@ -184,11 +257,18 @@ def port_scan(cap: Capture, start: float, ports=range(1, 1025), flags="S", open_
 def ping_sweep(cap: Capture, start: float, hosts: int = 254) -> None:
     for i in range(1, hosts + 1):
         dst = f"192.168.10.{i}"
-        cap.add(start + i * 0.01, Ether(src=ATTACKER_MAC) / IP(src=ATTACKER, dst=dst) / ICMP(type=8, id=0x1D, seq=i))
+        cap.add(
+            start + i * 0.01,
+            Ether(src=ATTACKER_MAC, dst=MACS.get(dst, "00:1a:2b:3c:4d:%02x" % (i % 256)))
+            / IP(src=ATTACKER, dst=dst)
+            / ICMP(type=8, id=0x1D, seq=i),
+        )
         if i in (1, 5, 10, 23):
             cap.add(
                 start + i * 0.01 + 0.0004,
-                Ether(dst=ATTACKER_MAC) / IP(src=dst, dst=ATTACKER) / ICMP(type=0, id=0x1D, seq=i),
+                Ether(src=MACS.get(dst, "00:1a:2b:3c:4d:%02x" % (i % 256)), dst=ATTACKER_MAC)
+                / IP(src=dst, dst=ATTACKER)
+                / ICMP(type=0, id=0x1D, seq=i),
             )
 
 
@@ -258,7 +338,7 @@ def syn_flood(cap: Capture, start: float, seconds: int = 8, pps: int = 800, port
             src = f"{rng.randint(1, 223)}.{rng.randint(0, 255)}.{rng.randint(0, 255)}.{rng.randint(1, 254)}"
             cap.add(
                 start + s + k / pps,
-                Ether(dst=SERVER_MAC)
+                Ether(src=GATEWAY_MAC, dst=SERVER_MAC)
                 / IP(src=src, dst=SERVER)
                 / TCP(sport=rng.randint(1024, 65535), dport=port, flags="S"),
             )
@@ -268,7 +348,8 @@ def icmp_flood(cap: Capture, start: float, seconds: int = 5, pps: int = 500, src
     for s in range(seconds):
         for k in range(pps):
             cap.add(
-                start + s + k / pps, Ether(dst=SERVER_MAC) / IP(src=src, dst=SERVER) / ICMP(type=8) / Raw(bytes(56))
+                start + s + k / pps,
+                Ether(src=GATEWAY_MAC, dst=SERVER_MAC) / IP(src=src, dst=SERVER) / ICMP(type=8) / Raw(bytes(56)),
             )
 
 
@@ -277,7 +358,10 @@ def udp_flood(cap: Capture, start: float, seconds: int = 4, pps: int = 2500, src
         for k in range(pps):
             cap.add(
                 start + s + k / pps,
-                Ether(dst=SERVER_MAC) / IP(src=src, dst=SERVER) / UDP(sport=4444, dport=9999) / Raw(bytes(512)),
+                Ether(src=GATEWAY_MAC, dst=SERVER_MAC)
+                / IP(src=src, dst=SERVER)
+                / UDP(sport=4444, dport=9999)
+                / Raw(bytes(512)),
             )
 
 
@@ -310,7 +394,10 @@ def http_basic_auth(cap: Capture, start: float) -> None:
 def ipv6_scan(cap: Capture, start: float, ports=range(1, 200)) -> None:
     for i, port in enumerate(ports):
         cap.add(
-            start + i * 0.01, Ether() / IPv6(src="fd00::66", dst="fd00::10") / TCP(sport=41000, dport=port, flags="S")
+            start + i * 0.01,
+            Ether(src=ATTACKER_MAC, dst=SERVER_MAC)
+            / IPv6(src="fd00::66", dst="fd00::10")
+            / TCP(sport=41000, dport=port, flags="S"),
         )
 
 
